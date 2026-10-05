@@ -1,0 +1,41 @@
+<div class="p-5 bg-white min-h-screen pb-24">
+  <!-- Header -->
+  <div class="flex items-center gap-3 mb-6">
+    <div class="relative w-14 h-14 flex-shrink-0 flex items-center justify-center">
+      <span class="icon-[lucide--bus] text-[40px] text-[#0e2245]"></span>
+      <span class="icon-[lucide--map-pin] text-[24px] text-yellow-400 absolute -top-1 -right-1 drop-shadow-md"></span>
+    </div>
+    <div>
+      <h1 class="text-xl font-bold italic text-gray-900 leading-tight">San Miguel, SV</h1>
+      <p class="text-sm text-gray-600">
+        ¡HOLA, <span class="font-bold text-black">{{ username() }}</span>!
+      </p>
+    </div>
+  </div>
+
+  <!-- Search Bar conectada a un FormControl -->
+  <div class="relative mb-8">
+    <span class="icon-[lucide--search] absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg"></span>
+    <input 
+      type="text" 
+      [formControl]="searchControl"
+      placeholder="¿A donde vamos a ir hoy?"
+      class="w-full bg-[#f4f4f4] text-gray-800 rounded-full py-3.5 pl-12 pr-4 outline-none focus:ring-2 focus:ring-[#0e2245] text-sm" 
+    />
+  </div>
+
+  <!-- Section Title -->
+  <h2 class="text-lg font-extrabold text-black mb-4">Recientes</h2>
+
+  <!-- Cards List utilizando @for loop -->
+  <div class="flex flex-col gap-4">
+    @for (route of recentRoutes(); track route.id; let i = $index) {
+      <app-route-card 
+        [route]="route" 
+        [initiallyExpanded]="i === 0">
+      </app-route-card>
+    } @empty {
+      <p class="text-center text-gray-400 py-4 text-sm font-medium">No hay rutas recientes.</p>
+    }
+  </div>
+</div>
