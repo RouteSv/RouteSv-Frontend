@@ -28,3 +28,7 @@ body {
   margin: 0;
   padding: 0;
 }
+
+
+/* Import Leaflet CSS for maps */
+@import 'leaflet/dist/leaflet.css';

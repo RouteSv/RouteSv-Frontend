@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { RouteCardComponent } from './components/route-card.component';
 import { BusRoute } from '../../core/models/route.model';
@@ -12,15 +13,26 @@ import { BusRoute } from '../../core/models/route.model';
 })
 export class HomeViewComponent implements OnInit {
   authService = inject(AuthService);
+  router = inject(Router);
   
   // Control reactivo para la barra de búsqueda
   searchControl = new FormControl('');
+  searchActive = signal<boolean>(false);
   
   // Signal para almacenar el nombre que viene del backend
   username = signal<string>('Cargando...');
 
   // Signal para almacenar las rutas que vendrían del backend (Postgres)
   recentRoutes = signal<BusRoute[]>([]);
+
+  onSearchBlur() {
+    // Delay hiding so clicks on the dropdown register before it disappears
+    setTimeout(() => this.searchActive.set(false), 200);
+  }
+
+  goToMap() {
+    this.router.navigate(['/map']);
+  }
 
   ngOnInit() {
     // 1. Simulación de carga del usuario
