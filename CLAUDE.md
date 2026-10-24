@@ -1,5 +1,20 @@
 You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.
 
+## File and Folder Architecture for Components
+
+- **Dedicated Component Folders**: Every component must have its own dedicated folder named after the component (e.g., `src/app/shared/components/route-card/` containing `route-card.component.ts` and `route-card.component.html`).
+- **Template Separation**: Always divide components into two separate files: the TypeScript logic file (`.component.ts`) and the external HTML template file (`.component.html`). Do not use inline templates.
+- **Categorization by Scope**:
+  - `src/app/layout/`: Global structural layout components (e.g., `header/`, `bottom-nav/`).
+  - `src/app/features/<feature-name>/`: Specific pages and views (e.g., `home/`, `routes/`, `payment/`, `map/`, `profile/`).
+  - `src/app/shared/components/<component-name>/`: Reusable UI components shared across multiple features (e.g., `search-bar/`, `route-card/`).
+  - `src/app/core/`: Application-wide singleton infrastructure without visual UI components (e.g., `services/`, `guards/`, `interceptors/`, `models/`).
+
+## Icons and UI Assets
+
+- **Exclusive Icon Library**: Exclusively use icons from the **Lucide** icon library (`@iconify-json/lucide` with prefix `lucide:`).
+- **Explanation Requirement**: If the user asks about using other icon libraries or sets, the agent must explain that Lucide is used exclusively to maintain design consistency across the application (matching stroke-width, visual weight, and border-radius), optimize bundle size, and avoid dependency fragmentation.
+
 ## TypeScript Best Practices
 
 - Use strict type checking

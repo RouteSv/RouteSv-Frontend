@@ -109,6 +109,13 @@ export class BusRouteService {
     this.selectedRoute.set(route);
   }
 
+  toggleSaveRoute(routeId: string): void {
+    const updateFn = (list: BusRoute[]) =>
+      list.map((r) => (r.id === routeId ? { ...r, isSaved: !r.isSaved } : r));
+    this.routes.update(updateFn);
+    this.recentRoutes.update(updateFn);
+  }
+
   searchRoutes(query: string): BusRoute[] {
     const q = query.toLowerCase().trim();
     if (!q) return this.routes();

@@ -1,6 +1,6 @@
 <div class="relative mb-8 z-20">
   <span
-    class="icon-[lucide--search] absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg"
+    class="icon-[lucide--search] absolute left-4 top-1/2 -translate-y-1/2 text-routesv-gray text-lg"
   ></span>
   <input
     type="text"
@@ -12,7 +12,7 @@
     class="w-full bg-[#f4f4f4] text-gray-800 rounded-full py-3.5 pl-12 pr-4 outline-none focus:bg-white focus:shadow-md focus:ring-2 focus:ring-[#0e2245] text-sm transition-all"
   />
 
-  @if (searchActive()) {
+  @if (searchActive() && showSuggestions()) {
     <div
       class="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden z-30"
     >

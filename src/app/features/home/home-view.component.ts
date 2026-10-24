@@ -3,13 +3,13 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { BusRouteService } from '../../core/services/bus-route.service';
 import { BusRoute } from '../../core/models/route.model';
-import { RouteCardComponent } from './components/route-card.component';
-import { HomeSearchBarComponent } from './components/home-search-bar.component';
+import { RouteCardComponent } from '../../shared/components/route-card/route-card.component';
+import { SearchBarComponent } from '../../shared/components/search-bar/search-bar.component';
 import { HeaderComponent } from '../../layout/header/header.component';
 
 @Component({
   selector: 'app-home-view',
-  imports: [RouteCardComponent, HomeSearchBarComponent, HeaderComponent],
+  imports: [RouteCardComponent, SearchBarComponent, HeaderComponent],
   templateUrl: './home-view.component.html',
 })
 export class HomeViewComponent {
@@ -27,5 +27,14 @@ export class HomeViewComponent {
   onPayRoute(route: BusRoute): void {
     this.busRouteService.selectRoute(route);
     this.router.navigate(['/payment']);
+  }
+
+  onViewOnMap(route: BusRoute): void {
+    this.busRouteService.selectRoute(route);
+    this.router.navigate(['/map']);
+  }
+
+  onToggleSaveRoute(route: BusRoute): void {
+    this.busRouteService.toggleSaveRoute(route.id);
   }
 }

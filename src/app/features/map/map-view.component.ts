@@ -2,7 +2,7 @@ import { Component, inject, OnInit, OnDestroy, computed } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import * as L from 'leaflet';
-import { RouteCardComponent } from '../home/components/route-card.component';
+import { RouteCardComponent } from '../../shared/components/route-card/route-card.component';
 import { BusRouteService } from '../../core/services/bus-route.service';
 import { BusRoute } from '../../core/models/route.model';
 

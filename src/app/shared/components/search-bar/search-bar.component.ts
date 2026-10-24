@@ -2,20 +2,28 @@ import { Component, input, output, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
-  selector: 'app-home-search-bar',
+  selector: 'app-search-bar',
   imports: [ReactiveFormsModule],
-  templateUrl: './home-search-bar.component.html',
+  templateUrl: './search-bar.component.html',
 })
-export class HomeSearchBarComponent {
+export class SearchBarComponent {
   readonly placeholder = input<string>('¿A donde vamos a ir hoy?');
+  readonly showSuggestions = input<boolean>(true);
+
   readonly selectDestination = output<string>();
   readonly openMap = output<void>();
+  readonly searchChange = output<string>();
 
   readonly searchControl = new FormControl('');
   readonly searchActive = signal<boolean>(false);
 
+  constructor() {
+    this.searchControl.valueChanges.subscribe((value) => {
+      this.searchChange.emit(value ?? '');
+    });
+  }
+
   onBlur(): void {
-    // Delay hiding so clicks on options register
     setTimeout(() => this.searchActive.set(false), 200);
   }
 

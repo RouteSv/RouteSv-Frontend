@@ -1,4 +1,4 @@
-<div class="relative w-full h-screen bg-gray-200">
+<div class="relative w-full h-full overflow-hidden bg-gray-200">
   <!-- Full Screen Map Container for Leaflet -->
   <div id="map" class="w-full h-full z-0"></div>
 
@@ -29,8 +29,8 @@
 
     <!-- Scrollable content -->
     <div class="px-5 max-h-[40vh] overflow-y-auto flex flex-col gap-3 pb-4">
-      @for (route of nearbyRoutes(); track route.id; let i = $index) {
-        <app-route-card [route]="route" [initiallyExpanded]="i === 0" (pay)="onPayRoute($event)" />
+      @for (route of nearbyRoutes(); track route.id) {
+        <app-route-card [route]="route" (pay)="onPayRoute($event)" />
       }
     </div>
   </div>

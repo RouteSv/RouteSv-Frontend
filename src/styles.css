@@ -1,6 +1,7 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+@plugin "@iconify/tailwind4";
 @plugin "daisyui" {
   themes: light --default;
 }
@@ -71,62 +72,62 @@
   /* ==========================================================================
      COLOR: AZUL
      ========================================================================== */
-  --routesv-blue: #758FD1;
-  --routesv-blue-50: #EEF0FF;
-  --routesv-blue-100: #D9E2FF;
-  --routesv-blue-200: #B0C6FF;
-  --routesv-blue-300: #8FAAED;
-  --routesv-blue-400: #758FD1;
-  --routesv-blue-500: #5B76B5;
-  --routesv-blue-600: #415D9A;
+  --routesv-blue: #758fd1;
+  --routesv-blue-50: #eef0ff;
+  --routesv-blue-100: #d9e2ff;
+  --routesv-blue-200: #b0c6ff;
+  --routesv-blue-300: #8faaed;
+  --routesv-blue-400: #758fd1;
+  --routesv-blue-500: #5b76b5;
+  --routesv-blue-600: #415d9a;
   --routesv-blue-700: #284581;
-  --routesv-blue-800: #0A2D69;
+  --routesv-blue-800: #0a2d69;
   --routesv-blue-900: #001945;
 
   /* ==========================================================================
      COLOR: AMARILLO
      ========================================================================== */
-  --routesv-yellow: #FFC700;
-  --routesv-yellow-50: #FFF8E0;
-  --routesv-yellow-100: #FFEEB3;
-  --routesv-yellow-200: #FFE380;
-  --routesv-yellow-300: #FFD233;
-  --routesv-yellow-400: #FFC700;
-  --routesv-yellow-500: #E0AF00;
-  --routesv-yellow-600: #B28B00;
+  --routesv-yellow: #ffc700;
+  --routesv-yellow-50: #fff8e0;
+  --routesv-yellow-100: #ffeeb3;
+  --routesv-yellow-200: #ffe380;
+  --routesv-yellow-300: #ffd233;
+  --routesv-yellow-400: #ffc700;
+  --routesv-yellow-500: #e0af00;
+  --routesv-yellow-600: #b28b00;
   --routesv-yellow-700: #856700;
   --routesv-yellow-800: #574400;
-  --routesv-yellow-900: #2B2200;
+  --routesv-yellow-900: #2b2200;
 
   /* ==========================================================================
      COLOR: VERDE
      ========================================================================== */
-  --routesv-green: #00C70F;
-  --routesv-green-50: #CAFFB9;
-  --routesv-green-100: #76FF64;
-  --routesv-green-200: #37E430;
-  --routesv-green-300: #00C70F;
-  --routesv-green-400: #00A80A;
-  --routesv-green-500: #00A80A;
-  --routesv-green-600: #008B06;
+  --routesv-green: #00c70f;
+  --routesv-green-50: #caffb9;
+  --routesv-green-100: #76ff64;
+  --routesv-green-200: #37e430;
+  --routesv-green-300: #00c70f;
+  --routesv-green-400: #00a80a;
+  --routesv-green-500: #00a80a;
+  --routesv-green-600: #008b06;
   --routesv-green-700: #005302;
-  --routesv-green-800: #003A01;
+  --routesv-green-800: #003a01;
   --routesv-green-900: #002200;
 
   /* ==========================================================================
      COLOR: GRIS
      ========================================================================== */
   --routesv-gray: #909191;
-  --routesv-gray-50: #F1F1F1;
-  --routesv-gray-100: #E2E2E2;
-  --routesv-gray-200: #C6C6C6;
-  --routesv-gray-300: #ABABAB;
+  --routesv-gray-50: #f1f1f1;
+  --routesv-gray-100: #e2e2e2;
+  --routesv-gray-200: #c6c6c6;
+  --routesv-gray-300: #ababab;
   --routesv-gray-400: #909191;
   --routesv-gray-500: #767777;
-  --routesv-gray-600: #5D5F5F;
+  --routesv-gray-600: #5d5f5f;
   --routesv-gray-700: #454747;
-  --routesv-gray-800: #2F3131;
-  --routesv-gray-900: #1A1C1C;
+  --routesv-gray-800: #2f3131;
+  --routesv-gray-900: #1a1c1c;
 
   /* Variables de diseño solicitadas para fuentes */
   --inter: 'Inter', system-ui, sans-serif;

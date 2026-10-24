@@ -1,8 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
 import { AuthService } from '../../core/services/auth.service';
+import { HeaderComponent } from '../../layout/header/header.component';
 
 @Component({
   selector: 'app-profile-view',
+  imports: [HeaderComponent],
   templateUrl: './profile-view.component.html',
 })
 export class ProfileViewComponent {

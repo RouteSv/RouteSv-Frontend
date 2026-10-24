@@ -22,6 +22,11 @@ export class App {
     { initialValue: this.router.url },
   );
 
+  readonly isMapView = computed(() => {
+    const url = this.currentUrl();
+    return url === '/map' || url.startsWith('/map?');
+  });
+
   readonly showBottomNav = computed(() => {
     const url = this.currentUrl();
     return !url.startsWith('/payment') && !url.startsWith('/pagar');

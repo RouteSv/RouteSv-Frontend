@@ -1,14 +1,67 @@
 <div class="p-5 bg-white min-h-screen pb-24">
-  <div class="mb-6">
-    <h1 class="text-2xl font-bold italic text-gray-900 leading-tight">Directorio de Rutas</h1>
-    <p class="text-sm text-gray-600">Explora las rutas disponibles y sus tarifas.</p>
+  <!-- Header Modularizado en Layout -->
+  <app-header />
+
+  <!-- Search Bar compartida sin overlay de mapa -->
+  <app-search-bar
+    [showSuggestions]="false"
+    placeholder="Buscar rutas de autobús..."
+    (searchChange)="onSearchChange($event)"
+  />
+
+  <!-- Botones de Filtro (Todos, Guardadas, Sugeridas) -->
+  <div class="flex items-center gap-2 mb-6 overflow-x-auto pb-1">
+    <button
+      type="button"
+      (click)="setFilter('all')"
+      [class]="
+        activeFilter() === 'all'
+          ? 'btn btn-sm rounded-full bg-[#0e2245] text-white hover:bg-[#1a3668] border-none font-semibold px-4'
+          : 'btn btn-sm btn-ghost rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 border-none font-medium px-4'
+      "
+    >
+      Todos
+    </button>
+
+    <button
+      type="button"
+      (click)="setFilter('saved')"
+      [class]="
+        activeFilter() === 'saved'
+          ? 'btn btn-sm rounded-full bg-[#0e2245] text-white hover:bg-[#1a3668] border-none font-semibold px-4'
+          : 'btn btn-sm btn-ghost rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 border-none font-medium px-4'
+      "
+    >
+      Guardadas
+    </button>
+
+    <button
+      type="button"
+      (click)="setFilter('suggested')"
+      [class]="
+        activeFilter() === 'suggested'
+          ? 'btn btn-sm rounded-full bg-[#0e2245] text-white hover:bg-[#1a3668] border-none font-semibold px-4'
+          : 'btn btn-sm btn-ghost rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 border-none font-medium px-4'
+      "
+    >
+      Sugeridas
+    </button>
   </div>
 
+  <!-- Lista de Rutas Filtradas -->
   <div class="flex flex-col gap-4">
-    @for (route of routes(); track route.id) {
-      <app-route-card [route]="route" (pay)="onPayRoute($event)" />
+    @for (route of filteredRoutes(); track route.id) {
+      <app-route-card
+        [route]="route"
+        (pay)="onPayRoute($event)"
+        (viewOnMap)="onViewOnMap($event)"
+        (toggleSave)="onToggleSaveRoute($event)"
+      />
     } @empty {
-      <p class="text-sm text-gray-400 text-center py-12">No hay rutas registradas actualmente.</p>
+      <div class="text-center py-12 text-gray-400">
+        <span class="icon-[lucide--bus] text-4xl mb-2 inline-block"></span>
+        <p class="text-sm">No se encontraron rutas con este filtro.</p>
+      </div>
     }
   </div>
 </div>

@@ -1,4 +1,12 @@
-<main [class]="showBottomNav() ? 'pb-16 min-h-screen' : 'min-h-screen'">
+<main
+  [class]="
+    isMapView()
+      ? 'h-screen w-full overflow-hidden'
+      : showBottomNav()
+        ? 'pb-16 min-h-screen'
+        : 'min-h-screen'
+  "
+>
   <router-outlet />
 </main>
 
