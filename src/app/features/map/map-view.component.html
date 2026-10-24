@@ -5,31 +5,32 @@
   <!-- Top Floating Search Bar -->
   <div class="absolute top-6 left-0 right-0 px-4 z-10">
     <div class="relative">
-      <span class="icon-[lucide--search] absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg z-20"></span>
-      <input 
-        type="text" 
+      <span
+        class="icon-[lucide--search] absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg z-20"
+      ></span>
+      <input
+        type="text"
         [formControl]="searchControl"
         placeholder="¿A donde vamos a ir hoy?"
-        class="w-full bg-white shadow-md text-gray-800 rounded-full py-3.5 pl-12 pr-4 outline-none focus:ring-2 focus:ring-[#0e2245] text-sm" 
+        class="w-full bg-white shadow-md text-gray-800 rounded-full py-3.5 pl-12 pr-4 outline-none focus:ring-2 focus:ring-[#0e2245] text-sm"
         (click)="goBack()"
       />
     </div>
   </div>
 
   <!-- Bottom Sheet Overlay -->
-  <div class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-[0_-4px_10px_rgba(0,0,0,0.1)] z-10 pb-24 pt-2">
+  <div
+    class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-[0_-4px_10px_rgba(0,0,0,0.1)] z-10 pb-24 pt-2"
+  >
     <!-- Drag Handle -->
     <div class="flex justify-center mb-3">
       <div class="w-12 h-1.5 bg-gray-300 rounded-full"></div>
     </div>
-    
+
     <!-- Scrollable content -->
     <div class="px-5 max-h-[40vh] overflow-y-auto flex flex-col gap-3 pb-4">
       @for (route of nearbyRoutes(); track route.id; let i = $index) {
-        <app-route-card 
-          [route]="route" 
-          [initiallyExpanded]="i === 0">
-        </app-route-card>
+        <app-route-card [route]="route" [initiallyExpanded]="i === 0" (pay)="onPayRoute($event)" />
       }
     </div>
   </div>

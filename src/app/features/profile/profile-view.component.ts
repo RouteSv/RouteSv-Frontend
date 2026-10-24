@@ -1,24 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-profile-view',
-  standalone: true,
-  template: `
-    <div class="p-4 h-full flex flex-col items-center justify-center gap-4 text-center mt-10">
-      <div class="avatar placeholder">
-        <div class="bg-neutral text-neutral-content rounded-full w-24">
-          <span class="text-3xl">SV</span>
-        </div>
-      </div>
-      
-      <h1 class="text-2xl font-bold">Mi Perfil</h1>
-      <p class="text-base-content/70">Configuración, historial de viajes y pagos.</p>
-
-      <button class="btn btn-primary mt-4">
-        <span class="icon-[lucide--settings] text-lg"></span>
-        Configuración
-      </button>
-    </div>
-  `
+  templateUrl: './profile-view.component.html',
 })
-export class ProfileViewComponent {}
+export class ProfileViewComponent {
+  private readonly authService = inject(AuthService);
+
+  readonly user = this.authService.currentUser;
+
+  readonly initials = computed(() => {
+    const name = this.user()?.fullName;
+    if (!name) return 'SV';
+    const parts = name.trim().split(' ');
+    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  });
+}

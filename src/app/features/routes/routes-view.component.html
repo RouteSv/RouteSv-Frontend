@@ -1,0 +1,14 @@
+<div class="p-5 bg-white min-h-screen pb-24">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold italic text-gray-900 leading-tight">Directorio de Rutas</h1>
+    <p class="text-sm text-gray-600">Explora las rutas disponibles y sus tarifas.</p>
+  </div>
+
+  <div class="flex flex-col gap-4">
+    @for (route of routes(); track route.id) {
+      <app-route-card [route]="route" (pay)="onPayRoute($event)" />
+    } @empty {
+      <p class="text-sm text-gray-400 text-center py-12">No hay rutas registradas actualmente.</p>
+    }
+  </div>
+</div>

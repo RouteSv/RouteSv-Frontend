@@ -1,53 +1,9 @@
 <div class="p-5 bg-white min-h-screen pb-24">
-  <!-- Header -->
-  <div class="flex items-center gap-3 mb-6">
-    <div class="relative w-14 h-14 flex-shrink-0 flex items-center justify-center">
-      <span class="icon-[lucide--bus] text-[40px] text-[#0e2245]"></span>
-      <span class="icon-[lucide--map-pin] text-[24px] text-yellow-400 absolute -top-1 -right-1 drop-shadow-md"></span>
-    </div>
-    <div>
-      <h1 class="text-xl font-bold italic text-gray-900 leading-tight">San Miguel, SV</h1>
-      <p class="text-sm text-gray-600">
-        ¡HOLA, <span class="font-bold text-black">{{ username() }}</span>!
-      </p>
-    </div>
-  </div>
+  <!-- Header Modularizado en Layout -->
+  <app-header [username]="username()" />
 
-  <!-- Search Bar conectada a un FormControl -->
-  <div class="relative mb-8 z-20">
-    <span class="icon-[lucide--search] absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg"></span>
-    <input 
-      type="text" 
-      [formControl]="searchControl"
-      placeholder="¿A donde vamos a ir hoy?"
-      (focus)="searchActive.set(true)"
-      (blur)="onSearchBlur()"
-      class="w-full bg-[#f4f4f4] text-gray-800 rounded-full py-3.5 pl-12 pr-4 outline-none focus:bg-white focus:shadow-md focus:ring-2 focus:ring-[#0e2245] text-sm transition-all" 
-    />
-    
-    @if (searchActive()) {
-      <div class="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden z-30">
-        <div class="p-2">
-          <!-- Mi Casa / Buscar ruta overlay (matches Figma Map Search) -->
-          <div class="bg-gray-50 rounded-xl border border-gray-200 mb-2 p-2">
-            <div class="flex items-center gap-3 p-2 text-sm text-gray-600">
-              <span class="icon-[lucide--map-pin] text-gray-400"></span>
-              Mi casa, colonia San Juan
-            </div>
-            <div class="h-px bg-gray-200 ml-9 my-1"></div>
-            <div class="flex items-center gap-3 p-2 text-sm text-gray-600">
-              <span class="icon-[lucide--search] text-gray-400"></span>
-              Buscar ruta, destino o parada...
-            </div>
-          </div>
-          
-          <button (click)="goToMap()" class="w-full text-left p-3 hover:bg-gray-50 rounded-lg text-sm text-gray-700 font-medium">Terminal de San Miguel</button>
-          <button (click)="goToMap()" class="w-full text-left p-3 hover:bg-gray-50 rounded-lg text-sm text-gray-500">UNIVO San Miguel</button>
-          <button (click)="goToMap()" class="w-full text-left p-3 hover:bg-gray-50 rounded-lg text-sm text-gray-500">UNIVO Ciudad Universitaria</button>
-        </div>
-      </div>
-    }
-  </div>
+  <!-- Search Bar Modularizada -->
+  <app-home-search-bar (openMap)="goToMap()" />
 
   <!-- Section Title -->
   <h2 class="text-lg font-extrabold text-black mb-4">Recientes</h2>
@@ -55,15 +11,16 @@
   <!-- Cards List utilizando @for loop -->
   <div class="flex flex-col gap-4">
     @for (route of recentRoutes(); track route.id; let i = $index) {
-      <app-route-card 
-        [route]="route" 
-        [initiallyExpanded]="i === 0">
-      </app-route-card>
+      <app-route-card [route]="route" [initiallyExpanded]="i === 0" (pay)="onPayRoute($event)" />
     } @empty {
       <div class="flex flex-col items-center justify-center pt-24 pb-12 opacity-40">
-        <h3 class="text-2xl font-extrabold text-gray-400 mb-4 text-center leading-tight">No hay actividad reciente</h3>
+        <h3 class="text-2xl font-extrabold text-gray-400 mb-4 text-center leading-tight">
+          No hay actividad reciente
+        </h3>
         <span class="icon-[lucide--bus] text-5xl text-gray-400 relative">
-           <span class="icon-[lucide--map-pin] absolute -top-1 -right-2 text-2xl text-gray-400"></span>
+          <span
+            class="icon-[lucide--map-pin] absolute -top-1 -right-2 text-2xl text-gray-400"
+          ></span>
         </span>
       </div>
     }

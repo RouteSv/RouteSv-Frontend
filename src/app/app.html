@@ -1,7 +1,7 @@
-<main class="pb-16 min-h-screen">
-  <!-- Aquí se pondría el layout, y dentro de router-outlet irían las páginas -->
-
+<main [class]="showBottomNav() ? 'pb-16 min-h-screen' : 'min-h-screen'">
   <router-outlet />
 </main>
 
-<app-bottom-nav />
+@if (showBottomNav()) {
+  <app-bottom-nav />
+}

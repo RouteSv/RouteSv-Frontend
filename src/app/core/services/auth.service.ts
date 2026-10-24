@@ -10,8 +10,13 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/auth`;
 
-  readonly currentUser = signal<User | null>(null);
-  readonly token = signal<string | null>(null);
+  readonly currentUser = signal<User | null>({
+    id: 'u-1',
+    email: 'ana@routesv.sv',
+    fullName: 'Ana',
+    role: 'passenger',
+  });
+  readonly token = signal<string | null>('mock-jwt-token');
 
   readonly isAuthenticated = computed(() => !!this.currentUser());
 
