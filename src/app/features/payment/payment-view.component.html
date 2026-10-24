@@ -1,0 +1,41 @@
+<div class="min-h-screen bg-black text-white flex flex-col justify-between p-6">
+  <!-- Header de navegación superior -->
+  <div class="flex items-center justify-between pt-4">
+    <button
+      type="button"
+      (click)="goBack()"
+      aria-label="Regresar"
+      class="btn btn-circle btn-sm btn-ghost text-white"
+    >
+      <span class="icon-[lucide--arrow-left] text-2xl"></span>
+    </button>
+    <h1 class="text-base font-bold tracking-wide">ESCANEAR CÓDIGO QR</h1>
+    <div class="w-8"></div>
+  </div>
+
+  <!-- Área de escáner simulada (pantalla completa para la cámara) -->
+  <div class="flex-1 flex flex-col items-center justify-center text-center my-8">
+    <div
+      class="relative w-64 h-64 border-2 border-dashed border-yellow-400 rounded-3xl flex items-center justify-center p-4"
+    >
+      <span class="icon-[lucide--qr-code] text-7xl text-yellow-400 animate-pulse"></span>
+      <div class="absolute -bottom-8 text-xs text-gray-300">
+        Apunta la cámara al código QR del autobús
+      </div>
+    </div>
+    <p class="text-xs text-gray-400 mt-14 max-w-xs">
+      El pago se procesará de forma segura e instantánea a través de PayPal.
+    </p>
+  </div>
+
+  <!-- Acciones inferiores -->
+  <div class="pb-6">
+    <button
+      type="button"
+      (click)="goBack()"
+      class="btn btn-outline btn-warning w-full rounded-full"
+    >
+      Cancelar
+    </button>
+  </div>
+</div>

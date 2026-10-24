@@ -25,6 +25,7 @@ export interface BusRoute {
     end: string; // Ej: "21:00"
   };
   isActive?: boolean;
+  isSaved?: boolean;
 }
 
 export interface RouteProximityResult {

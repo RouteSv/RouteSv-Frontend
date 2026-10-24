@@ -1,0 +1,43 @@
+<div class="p-5 bg-white min-h-screen pb-24 flex flex-col">
+  <!-- Header Modularizado en Layout -->
+  <app-header />
+
+  <div class="flex-1 flex flex-col items-center justify-center gap-4 text-center mt-4">
+    <div class="avatar placeholder">
+      <div
+        class="bg-[#0e2245] text-yellow-400 rounded-full w-24 shadow-md flex items-center justify-center"
+      >
+        <span class="text-3xl font-extrabold">{{ initials() }}</span>
+      </div>
+    </div>
+
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">{{ user()?.fullName ?? 'Usuario' }}</h1>
+      <p class="text-sm text-gray-500">{{ user()?.email ?? 'usuario@routesv.sv' }}</p>
+      <span class="badge badge-neutral mt-2 text-xs font-semibold uppercase tracking-wider">
+        {{ user()?.role ?? 'Pasajero' }}
+      </span>
+    </div>
+
+    <p class="text-sm text-gray-600 max-w-xs mt-2">
+      Consulta tu historial de viajes, pagos digitales vía PayPal y configuración de tu cuenta.
+    </p>
+
+    <div class="w-full max-w-xs flex flex-col gap-2 mt-4">
+      <button
+        type="button"
+        class="btn btn-outline border-gray-300 w-full flex items-center justify-center gap-2"
+      >
+        <span class="icon-[lucide--history] text-lg"></span>
+        Historial de viajes
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline border-gray-300 w-full flex items-center justify-center gap-2"
+      >
+        <span class="icon-[lucide--settings] text-lg"></span>
+        Configuración
+      </button>
+    </div>
+  </div>
+</div>

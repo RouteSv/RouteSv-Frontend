@@ -1,0 +1,21 @@
+<header class="flex items-center gap-3 mb-6">
+  <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+    <img
+      ngSrc="assets/icons/Bus-Logo.svg"
+      alt="RouteSv Logo"
+      width="48"
+      height="48"
+      priority
+      class="object-contain"
+    />
+  </div>
+  <div>
+    <h1 class="text-xl font-bold italic text-gray-900 leading-tight">
+      {{ location() }}
+    </h1>
+    <p class="text-sm text-gray-600">
+      ¡HOLA, <span class="font-bold text-black">{{ username() }}</span
+      >!
+    </p>
+  </div>
+</header>

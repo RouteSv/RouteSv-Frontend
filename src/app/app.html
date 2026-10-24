@@ -1,5 +1,15 @@
-<main>
-  <!-- Aquí se pondría el layout, y dentro de router-outlet irían las páginas -->
-
+<main
+  [class]="
+    isMapView()
+      ? 'h-screen w-full overflow-hidden'
+      : showBottomNav()
+        ? 'pb-16 min-h-screen'
+        : 'min-h-screen'
+  "
+>
   <router-outlet />
 </main>
+
+@if (showBottomNav()) {
+  <app-bottom-nav />
+}

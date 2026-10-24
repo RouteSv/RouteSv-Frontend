@@ -1,0 +1,33 @@
+<div class="p-5 bg-white min-h-screen pb-24">
+  <!-- Header Modularizado en Layout -->
+  <app-header [username]="username()" />
+
+  <!-- Search Bar Modularizada Compartida -->
+  <app-search-bar (openMap)="goToMap()" />
+
+  <!-- Section Title -->
+  <h2 class="text-lg font-extrabold text-black mb-4">Recientes</h2>
+
+  <!-- Cards List utilizando @for loop -->
+  <div class="flex flex-col gap-4">
+    @for (route of recentRoutes(); track route.id) {
+      <app-route-card
+        [route]="route"
+        (pay)="onPayRoute($event)"
+        (viewOnMap)="onViewOnMap($event)"
+        (toggleSave)="onToggleSaveRoute($event)"
+      />
+    } @empty {
+      <div class="flex flex-col items-center justify-center pt-24 pb-12 opacity-40">
+        <h3 class="text-2xl font-extrabold text-gray-400 mb-4 text-center leading-tight">
+          No hay actividad reciente
+        </h3>
+        <span class="icon-[lucide--bus] text-5xl text-gray-400 relative">
+          <span
+            class="icon-[lucide--map-pin] absolute -top-1 -right-2 text-2xl text-gray-400"
+          ></span>
+        </span>
+      </div>
+    }
+  </div>
+</div>
