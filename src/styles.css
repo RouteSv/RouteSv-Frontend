@@ -6,9 +6,61 @@
 }
 
 @theme {
-  --color-primary: #0284c7;
-  --color-secondary: #0d9488;
-  --color-accent: #f59e0b;
+  --color-primary: var(--routesv-blue);
+  --color-secondary: var(--routesv-gray);
+  --color-accent: var(--color-routesv-yellow);
+
+  /* Azul */
+  --color-routesv-blue: var(--routesv-blue);
+  --color-routesv-blue-50: var(--routesv-blue-50);
+  --color-routesv-blue-100: var(--routesv-blue-100);
+  --color-routesv-blue-200: var(--routesv-blue-200);
+  --color-routesv-blue-300: var(--routesv-blue-300);
+  --color-routesv-blue-400: var(--routesv-blue-400);
+  --color-routesv-blue-500: var(--routesv-blue-500);
+  --color-routesv-blue-600: var(--routesv-blue-600);
+  --color-routesv-blue-700: var(--routesv-blue-700);
+  --color-routesv-blue-800: var(--routesv-blue-800);
+  --color-routesv-blue-900: var(--routesv-blue-900);
+
+  /* Amarillo */
+  --color-routesv-yellow: var(--routesv-yellow);
+  --color-routesv-yellow-50: var(--routesv-yellow-50);
+  --color-routesv-yellow-100: var(--routesv-yellow-100);
+  --color-routesv-yellow-200: var(--routesv-yellow-200);
+  --color-routesv-yellow-300: var(--routesv-yellow-300);
+  --color-routesv-yellow-400: var(--routesv-yellow-400);
+  --color-routesv-yellow-500: var(--routesv-yellow-500);
+  --color-routesv-yellow-600: var(--routesv-yellow-600);
+  --color-routesv-yellow-700: var(--routesv-yellow-700);
+  --color-routesv-yellow-800: var(--routesv-yellow-800);
+  --color-routesv-yellow-900: var(--routesv-yellow-900);
+
+  /* Verde */
+  --color-routesv-green: var(--routesv-green);
+  --color-routesv-green-50: var(--routesv-green-50);
+  --color-routesv-green-100: var(--routesv-green-100);
+  --color-routesv-green-200: var(--routesv-green-200);
+  --color-routesv-green-300: var(--routesv-green-300);
+  --color-routesv-green-400: var(--routesv-green-400);
+  --color-routesv-green-500: var(--routesv-green-500);
+  --color-routesv-green-600: var(--routesv-green-600);
+  --color-routesv-green-700: var(--routesv-green-700);
+  --color-routesv-green-800: var(--routesv-green-800);
+  --color-routesv-green-900: var(--routesv-green-900);
+
+  /* Gris */
+  --color-routesv-gray: var(--routesv-gray);
+  --color-routesv-gray-50: var(--routesv-gray-50);
+  --color-routesv-gray-100: var(--routesv-gray-100);
+  --color-routesv-gray-200: var(--routesv-gray-200);
+  --color-routesv-gray-300: var(--routesv-gray-300);
+  --color-routesv-gray-400: var(--routesv-gray-400);
+  --color-routesv-gray-500: var(--routesv-gray-500);
+  --color-routesv-gray-600: var(--routesv-gray-600);
+  --color-routesv-gray-700: var(--routesv-gray-700);
+  --color-routesv-gray-800: var(--routesv-gray-800);
+  --color-routesv-gray-900: var(--routesv-gray-900);
 
   --font-inter: 'Inter', system-ui, sans-serif;
   --font-poppins: 'Poppins', system-ui, sans-serif;
@@ -16,6 +68,66 @@
 }
 
 :root {
+  /* ==========================================================================
+     COLOR: AZUL
+     ========================================================================== */
+  --routesv-blue: #758FD1;
+  --routesv-blue-50: #EEF0FF;
+  --routesv-blue-100: #D9E2FF;
+  --routesv-blue-200: #B0C6FF;
+  --routesv-blue-300: #8FAAED;
+  --routesv-blue-400: #758FD1;
+  --routesv-blue-500: #5B76B5;
+  --routesv-blue-600: #415D9A;
+  --routesv-blue-700: #284581;
+  --routesv-blue-800: #0A2D69;
+  --routesv-blue-900: #001945;
+
+  /* ==========================================================================
+     COLOR: AMARILLO
+     ========================================================================== */
+  --routesv-yellow: #FFC700;
+  --routesv-yellow-50: #FFF8E0;
+  --routesv-yellow-100: #FFEEB3;
+  --routesv-yellow-200: #FFE380;
+  --routesv-yellow-300: #FFD233;
+  --routesv-yellow-400: #FFC700;
+  --routesv-yellow-500: #E0AF00;
+  --routesv-yellow-600: #B28B00;
+  --routesv-yellow-700: #856700;
+  --routesv-yellow-800: #574400;
+  --routesv-yellow-900: #2B2200;
+
+  /* ==========================================================================
+     COLOR: VERDE
+     ========================================================================== */
+  --routesv-green: #00C70F;
+  --routesv-green-50: #CAFFB9;
+  --routesv-green-100: #76FF64;
+  --routesv-green-200: #37E430;
+  --routesv-green-300: #00C70F;
+  --routesv-green-400: #00A80A;
+  --routesv-green-500: #00A80A;
+  --routesv-green-600: #008B06;
+  --routesv-green-700: #005302;
+  --routesv-green-800: #003A01;
+  --routesv-green-900: #002200;
+
+  /* ==========================================================================
+     COLOR: GRIS
+     ========================================================================== */
+  --routesv-gray: #909191;
+  --routesv-gray-50: #F1F1F1;
+  --routesv-gray-100: #E2E2E2;
+  --routesv-gray-200: #C6C6C6;
+  --routesv-gray-300: #ABABAB;
+  --routesv-gray-400: #909191;
+  --routesv-gray-500: #767777;
+  --routesv-gray-600: #5D5F5F;
+  --routesv-gray-700: #454747;
+  --routesv-gray-800: #2F3131;
+  --routesv-gray-900: #1A1C1C;
+
   /* Variables de diseño solicitadas para fuentes */
   --inter: 'Inter', system-ui, sans-serif;
   --poppins: 'Poppins', system-ui, sans-serif;
