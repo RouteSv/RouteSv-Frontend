@@ -4,6 +4,12 @@ import { authGuard, guestGuard } from './core/guards/auth.guard';
 export const routes: Routes = [
   {
     path: '',
+    pathMatch: 'full',
+    redirectTo: 'auth/login',
+  },
+  {
+    path: 'home',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/home/home-view.component').then((m) => m.HomeViewComponent),
   },
@@ -21,11 +27,13 @@ export const routes: Routes = [
   },
   {
     path: 'map',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/map/map-view.component').then((m) => m.MapViewComponent),
   },
   {
     path: 'routes',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/routes/routes-view.component').then((m) => m.RoutesViewComponent),
   },
@@ -48,6 +56,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: '',
+    redirectTo: 'auth/login',
   },
 ];
