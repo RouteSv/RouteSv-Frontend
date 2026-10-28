@@ -1,10 +1,23 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: '',
     loadComponent: () =>
       import('./features/home/home-view.component').then((m) => m.HomeViewComponent),
+  },
+  {
+    path: 'auth/login',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/login/login.component').then((m) => m.LoginComponent),
+  },
+  {
+    path: 'auth/register',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/login/login.component').then((m) => m.LoginComponent), // Temporal hasta que esté lista la vista de registro
   },
   {
     path: 'map',
@@ -18,6 +31,7 @@ export const routes: Routes = [
   },
   {
     path: 'payment',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/payment/payment-view.component').then((m) => m.PaymentViewComponent),
   },
@@ -28,6 +42,7 @@ export const routes: Routes = [
   },
   {
     path: 'profile',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/profile/profile-view.component').then((m) => m.ProfileViewComponent),
   },

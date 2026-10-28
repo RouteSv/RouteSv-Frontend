@@ -1,15 +1,17 @@
+export type UserRole = 'PASSENGER' | 'DRIVER' | 'ADMIN';
+
 export interface User {
   id: string;
   email: string;
-  fullName: string;
-  phoneNumber?: string;
-  role: 'passenger' | 'driver' | 'admin';
+  name: string;
+  fullName?: string; // alias compatible
+  role: UserRole;
+  createdAt?: string | Date;
 }
 
 export interface AuthResponse {
   user: User;
-  token: string;
-  refreshToken?: string;
+  accessToken: string;
 }
 
 export interface LoginCredentials {
@@ -18,8 +20,13 @@ export interface LoginCredentials {
 }
 
 export interface RegisterData {
-  fullName: string;
+  name: string;
   email: string;
   password: string;
-  phoneNumber?: string;
+}
+
+export interface AuthApiError {
+  statusCode: number;
+  error?: string;
+  message: string | string[];
 }
