@@ -72,3 +72,10 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use the `providedIn: 'root'` option for singleton services
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
+
+## Project Documentation
+
+- Before making changes, review the relevant files inside `docs/`.
+- Treat documentation in `docs/` as the source of project decisions, feature behavior, integration contracts, limitations, and implementation phases.
+- Keep the relevant documentation updated when implementation behavior or an agreed project decision changes.
+- When working on a phase from the implementation plan, review its dependencies, scope, and acceptance criteria before editing code.
