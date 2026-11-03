@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, computed, inject, OnDestroy, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import * as L from 'leaflet';
 import { AuthService } from '../../core/services/auth.service';
 import { BusRouteService } from '../../core/services/bus-route.service';
@@ -16,16 +16,26 @@ const DEFAULT_LOCATION: GeoPoint = { lat: 13.4833, lng: -88.1833 };
 })
 export class MapViewComponent implements AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
   private readonly busRouteService = inject(BusRouteService);
   private map: L.Map | undefined;
   private routeLayer = L.layerGroup();
   private locationLayer = L.layerGroup();
+  private baseLayer: L.TileLayer | undefined;
+  private hasSwitchedTileProvider = false;
   private userLocation: GeoPoint | null = null;
+  private panelDragStartY: number | null = null;
+  private panelDragged = false;
 
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly searchQuery = signal('');
   readonly nearbyRoutes = signal<RouteSummary[]>([]);
+  readonly isSheetExpanded = signal(false);
+  readonly visibleNearbyRoutes = computed(() => {
+    const selectedId = this.selectedRoute()?.id;
+    return this.nearbyRoutes().filter((route) => route.id !== selectedId);
+  });
   readonly searchResults = computed(() => {
     const query = this.searchQuery().trim();
     return query ? this.busRouteService.searchRoutes(query).slice(0, 5) : [];
@@ -36,11 +46,18 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   readonly isLocating = signal(false);
   readonly isLoadingRoute = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly tileErrorMessage = signal<string | null>(null);
   readonly locationMessage = signal<string | null>(null);
   readonly hasLocation = signal(false);
 
   ngAfterViewInit(): void {
     this.initMap();
+    requestAnimationFrame(() => this.map?.invalidateSize({ pan: false }));
+    const initialQuery = this.route.snapshot.queryParamMap.get('q');
+    if (initialQuery) {
+      this.searchControl.setValue(initialQuery);
+      this.searchQuery.set(initialQuery);
+    }
     this.loadRoutesForSearch();
 
     if (this.isAuthenticated()) {
@@ -71,6 +88,35 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.searchQuery.set(route.code);
     this.busRouteService.selectRoute(route);
     this.loadSelectedRoute(route);
+  }
+
+  toggleSheet(): void {
+    if (this.panelDragged) {
+      this.panelDragged = false;
+      return;
+    }
+    this.isSheetExpanded.update((expanded) => !expanded);
+  }
+
+  onPanelPointerDown(event: PointerEvent): void {
+    this.panelDragStartY = event.clientY;
+    this.panelDragged = false;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  }
+
+  onPanelPointerMove(event: PointerEvent): void {
+    if (this.panelDragStartY === null) return;
+    if (Math.abs(event.clientY - this.panelDragStartY) > 12) this.panelDragged = true;
+  }
+
+  onPanelPointerUp(event: PointerEvent): void {
+    if (this.panelDragStartY === null) return;
+
+    const delta = event.clientY - this.panelDragStartY;
+    this.panelDragStartY = null;
+    if (Math.abs(delta) < 40) return;
+
+    this.isSheetExpanded.set(delta < 0);
   }
 
   requestLocation(): void {
@@ -140,20 +186,59 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       15,
     );
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '© OpenStreetMap',
-    }).addTo(this.map);
+    });
+    this.baseLayer = tiles;
+    tiles.on('tileerror', () => this.switchToFallbackTiles());
+    tiles.addTo(this.map);
 
     this.routeLayer.addTo(this.map);
     this.locationLayer.addTo(this.map);
   }
 
+  private switchToFallbackTiles(): void {
+    if (!this.map || this.hasSwitchedTileProvider) return;
+
+    this.hasSwitchedTileProvider = true;
+    this.baseLayer?.removeFrom(this.map);
+    const fallbackTiles = L.tileLayer(
+      'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+      {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap © CARTO',
+      },
+    );
+    fallbackTiles.on('tileerror', () => {
+      this.tileErrorMessage.set(
+        'No se pudo cargar el mapa base. Revisa tu conexión e inténtalo de nuevo.',
+      );
+    });
+    this.baseLayer = fallbackTiles;
+    fallbackTiles.addTo(this.map);
+  }
+
   private loadRoutesForSearch(): void {
-    if (this.busRouteService.routes().length > 0) return;
+    if (this.busRouteService.routes().length > 0) {
+      this.selectInitialRoute();
+      return;
+    }
+
     this.busRouteService.loadRoutes().subscribe({
+      next: () => this.selectInitialRoute(),
       error: () => this.errorMessage.set('No se pudieron cargar las rutas para la búsqueda.'),
     });
+  }
+
+  private selectInitialRoute(): void {
+    if (this.selectedRoute() || this.selectedRouteDetail()) return;
+
+    const firstRoute = this.busRouteService.routes()[0];
+    if (!firstRoute) return;
+
+    this.busRouteService.selectRoute(firstRoute);
+    this.loadSelectedRoute(firstRoute);
   }
 
   private loadSelectedRoute(route: RouteSummary): void {
@@ -209,19 +294,28 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   private drawRoute(detail: RouteDetail): void {
     if (!this.map) return;
 
+    this.map.invalidateSize({ pan: false });
     this.routeLayer.clearLayers();
     const bounds = L.latLngBounds([]);
+    let drawnSegments = 0;
     const drawSegments = (segments: GeoPoint[][], dashed: boolean) => {
       for (const segment of segments) {
         const points = segment.map(({ lat, lng }) => [lat, lng] as L.LatLngExpression);
         if (points.length < 2) continue;
 
         L.polyline(points, {
-          color: detail.color,
-          weight: 5,
-          opacity: dashed ? 0.65 : 0.9,
+          color: '#0A2D69',
+          weight: 9,
+          opacity: 0.9,
           dashArray: dashed ? '10 8' : undefined,
         }).addTo(this.routeLayer);
+        L.polyline(points, {
+          color: detail.color,
+          weight: 6,
+          opacity: dashed ? 0.8 : 1,
+          dashArray: dashed ? '10 8' : undefined,
+        }).addTo(this.routeLayer);
+        drawnSegments += 1;
         points.forEach((point) => bounds.extend(point));
       }
     };
@@ -229,7 +323,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     drawSegments(detail.outbound, false);
     drawSegments(detail.inbound, true);
 
-    if (bounds.isValid()) this.map.fitBounds(bounds, { padding: [40, 40] });
+    if (drawnSegments === 0 || !bounds.isValid()) {
+      this.errorMessage.set('La ruta no contiene un recorrido dibujable.');
+      return;
+    }
+
+    this.map.fitBounds(bounds, { padding: [40, 40] });
   }
 
   private getLocationErrorMessage(code: number): string {

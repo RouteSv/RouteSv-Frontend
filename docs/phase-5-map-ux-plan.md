@@ -14,7 +14,9 @@ Convertir el mapa en una experiencia comprensible desde el primer momento, sin e
 
 ## Trabajo pendiente
 
-### Ruta inicial seleccionada
+Las mejoras descritas abajo ya están implementadas en el componente del mapa. Queda pendiente validarlas visualmente con el backend activo y ajustar detalles de diseño si fuera necesario.
+
+### Ruta inicial seleccionada — implementada
 
 - Cargar la lista de rutas al abrir el mapa.
 - Seleccionar una ruta inicial de forma determinista.
@@ -22,7 +24,7 @@ Convertir el mapa en una experiencia comprensible desde el primer momento, sin e
 - Mostrar claramente qué ruta está seleccionada.
 - Evitar cargar el detalle de todas las rutas al mismo tiempo.
 
-### Panel inferior expandible
+### Panel inferior expandible — implementado
 
 - Mantener una vista compacta que no cubra innecesariamente el mapa.
 - Permitir expandirlo para consultar rutas y detalles.
@@ -30,7 +32,7 @@ Convertir el mapa en una experiencia comprensible desde el primer momento, sin e
 - Mantener controles accesibles por teclado y botones con etiquetas claras.
 - Considerar soporte táctil después de estabilizar la versión con botones.
 
-### Búsqueda
+### Búsqueda — implementada
 
 - Mantener la búsqueda de rutas por código y nombre.
 - Mostrar estados de carga, resultados vacíos y errores.

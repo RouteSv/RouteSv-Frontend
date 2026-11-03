@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { BusRouteService } from '../../core/services/bus-route.service';
@@ -19,6 +19,8 @@ export class HomeViewComponent implements OnInit {
 
   readonly username = computed(() => this.authService.currentUser()?.fullName ?? 'Pasajero');
   readonly recentRoutes = this.busRouteService.recentRoutes;
+  readonly searchQuery = signal('');
+  readonly routeErrorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
     if (this.recentRoutes().length === 0) {
@@ -26,8 +28,13 @@ export class HomeViewComponent implements OnInit {
     }
   }
 
+  onSearchChange(query: string): void {
+    this.searchQuery.set(query);
+  }
+
   goToMap(): void {
-    this.router.navigate(['/map']);
+    const query = this.searchQuery().trim();
+    this.router.navigate(['/map'], query ? { queryParams: { q: query } } : undefined);
   }
 
   onPayRoute(route: RouteSummary): void {
@@ -36,8 +43,12 @@ export class HomeViewComponent implements OnInit {
   }
 
   onViewOnMap(route: RouteSummary): void {
+    this.routeErrorMessage.set(null);
     this.busRouteService.selectRoute(route);
-    this.router.navigate(['/map']);
+    this.busRouteService.getRouteDetail(route.id).subscribe({
+      next: () => this.router.navigate(['/map']),
+      error: () => this.routeErrorMessage.set('No se pudo cargar el recorrido de esta ruta.'),
+    });
   }
 
   onToggleSaveRoute(route: RouteSummary): void {
