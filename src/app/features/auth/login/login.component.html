@@ -1,11 +1,23 @@
 <div class="min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-gray-50">
   <!-- Card Contenedora -->
   <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8">
-    
     <!-- Encabezado / Logo -->
     <div class="flex flex-col items-center mb-8">
-      <div class="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-3">
-        <span class="icon-[lucide--bus] text-3xl text-primary" aria-hidden="true"></span>
+      <div class="flex items-center gap-2 mb-4">
+        <div class="relative w-20 h-20 shrink-0 flex items-center justify-center gap-4">
+          <img
+            ngSrc="assets/icons/Bus-Logo.svg"
+            alt="RouteSv Logo"
+            width="64"
+            height="52"
+            priority
+            class="object-contain"
+          />
+        </div>
+        <div class="flex">
+          <h1 class="font-poppins font-black text-2xl text-routesv-blue-800">Route</h1>
+          <h1 class="font-poppins font-black text-2xl text-routesv-yellow">SV</h1>
+        </div>
       </div>
       <h1 class="text-2xl font-black text-gray-900 tracking-tight">Iniciar Sesión</h1>
       <p class="text-sm text-gray-500 mt-1">Ingresa tus credenciales para acceder a RouteSv</p>
@@ -26,14 +38,16 @@
 
     <!-- Formulario de Login -->
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-5" novalidate>
-      
       <!-- Campo Email -->
       <div class="flex flex-col gap-1.5">
         <label for="email" class="text-xs font-semibold text-gray-700 tracking-wide uppercase">
           Correo Electrónico
         </label>
         <div class="relative flex items-center">
-          <span class="icon-[lucide--mail] absolute left-3.5 text-gray-400 text-lg pointer-events-none" aria-hidden="true"></span>
+          <span
+            class="icon-[lucide--mail] absolute left-3.5 text-gray-400 text-lg pointer-events-none"
+            aria-hidden="true"
+          ></span>
           <input
             id="email"
             type="email"
@@ -63,7 +77,10 @@
           </label>
         </div>
         <div class="relative flex items-center">
-          <span class="icon-[lucide--lock] absolute left-3.5 text-gray-400 text-lg pointer-events-none" aria-hidden="true"></span>
+          <span
+            class="icon-[lucide--lock] absolute left-3.5 text-gray-400 text-lg pointer-events-none"
+            aria-hidden="true"
+          ></span>
           <input
             id="password"
             [type]="showPassword() ? 'text' : 'password'"
@@ -118,13 +135,20 @@
           ¿No tienes una cuenta?
           <a
             routerLink="/auth/register"
+            [queryParams]="returnUrl ? { returnUrl } : null"
             class="font-bold text-primary hover:underline ml-1 inline-flex items-center"
           >
             Regístrate aquí
           </a>
         </p>
+        <a
+          routerLink="/map"
+          class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-gray-600 hover:text-primary hover:underline"
+        >
+          <span>Continuar como invitado</span>
+          <span class="icon-[lucide--arrow-right] text-sm" aria-hidden="true"></span>
+        </a>
       </div>
-
     </form>
   </div>
 </div>

@@ -1,11 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { NgOptimizedImage } from '@angular/common';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, NgOptimizedImage],
   selector: 'app-login',
   templateUrl: './login.component.html',
 })
@@ -13,6 +14,8 @@ export class LoginComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+
+  readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -37,20 +40,20 @@ export class LoginComponent {
     return this.loginForm.get('password');
   }
 
-  readonly emailError = computed(() => {
+  emailError(): string {
     const ctrl = this.emailControl;
     if (!ctrl || !ctrl.errors || (!ctrl.dirty && !ctrl.touched)) return '';
     if (ctrl.errors['required']) return 'El correo electrónico es requerido';
     if (ctrl.errors['email']) return 'Ingresa un correo electrónico válido';
     return 'Correo electrónico no válido';
-  });
+  }
 
-  readonly passwordError = computed(() => {
+  passwordError(): string {
     const ctrl = this.passwordControl;
     if (!ctrl || !ctrl.errors || (!ctrl.dirty && !ctrl.touched)) return '';
     if (ctrl.errors['required']) return 'La contraseña es requerida';
     return 'Contraseña no válida';
-  });
+  }
 
   togglePasswordVisibility(): void {
     this.showPassword.update((val) => !val);
@@ -70,8 +73,7 @@ export class LoginComponent {
     this.authService.login(credentials).subscribe({
       next: () => {
         this.isLoading.set(false);
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/';
-        this.router.navigateByUrl(returnUrl);
+        this.router.navigateByUrl(this.returnUrl || '/home');
       },
       error: (err: HttpErrorResponse) => {
         this.isLoading.set(false);
@@ -81,7 +83,9 @@ export class LoginComponent {
           const msg = err.error.message;
           this.errorMessage.set(Array.isArray(msg) ? msg.join(', ') : msg);
         } else {
-          this.errorMessage.set('Ocurrió un error al intentar iniciar sesión. Por favor intenta más tarde.');
+          this.errorMessage.set(
+            'Ocurrió un error al intentar iniciar sesión. Por favor intenta más tarde.',
+          );
         }
       },
     });

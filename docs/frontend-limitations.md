@@ -8,17 +8,23 @@ La implementación prevista es persistir la selección en `localStorage`, con un
 
 Cuando un invitado intente guardar una ruta, debe solicitarse autenticación.
 
+Actualmente el frontend redirige al login con `/routes` como destino de retorno. El estado local de guardado todavía no está sincronizado con backend.
+
 ## Sugerencias
 
 Las rutas cercanas o sugeridas requieren ubicación y, por decisión de producto, estarán disponibles únicamente para usuarios autenticados. La API puede aceptar técnicamente la consulta sin token, pero el frontend no debe ofrecer esa acción a invitados.
+
+El filtro de sugeridas también solicita autenticación antes de activarse.
 
 ## Paradas
 
 El backend actual no devuelve paradas ni nombres de paradas. El frontend no debe fabricar objetos `BusStop` a partir de la geometría.
 
-## Ubicación simulada actual
+## Ubicación
 
-El mapa existente usa San Miguel como ubicación fija de fallback y todavía no solicita la posición real del navegador. Esto es una limitación temporal que se resolverá en la fase del mapa.
+El mapa inicia centrado en San Miguel para permitir exploración manual sin solicitar permisos. Los usuarios autenticados pueden activar explícitamente su ubicación; después se consulta `/api/routes/nearby` y se muestra un marcador de posición.
+
+La ubicación no se solicita a invitados ni durante el arranque, login o registro.
 
 ## Backend fuera de alcance
 

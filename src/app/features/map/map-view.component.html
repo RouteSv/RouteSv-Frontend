@@ -1,36 +1,139 @@
 <div class="relative w-full h-full overflow-hidden bg-gray-200">
-  <!-- Full Screen Map Container for Leaflet -->
-  <div id="map" class="w-full h-full z-0"></div>
+  <div id="map" class="w-full h-full z-0" aria-label="Mapa de rutas de RouteSv"></div>
 
-  <!-- Top Floating Search Bar -->
   <div class="absolute top-6 left-0 right-0 px-4 z-10">
     <div class="relative">
       <span
         class="icon-[lucide--search] absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg z-20"
+        aria-hidden="true"
       ></span>
       <input
-        type="text"
+        type="search"
         [formControl]="searchControl"
-        placeholder="¿A donde vamos a ir hoy?"
+        (input)="onSearchInput()"
+        placeholder="Busca una ruta por número o nombre"
+        aria-label="Buscar rutas"
         class="w-full bg-white shadow-md text-gray-800 rounded-full py-3.5 pl-12 pr-4 outline-none focus:ring-2 focus:ring-[#0e2245] text-sm"
-        (click)="goBack()"
       />
+
+      @if (searchResults().length > 0) {
+        <div
+          class="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
+        >
+          @for (route of searchResults(); track route.id) {
+            <button
+              type="button"
+              class="w-full text-left px-4 py-3 hover:bg-gray-50 flex items-center gap-3"
+              (click)="selectSearchResult(route)"
+            >
+              <span class="icon-[lucide--bus] text-primary" aria-hidden="true"></span>
+              <span>
+                <span class="block font-semibold text-gray-900">Ruta {{ route.code }}</span>
+                <span class="block text-xs text-gray-500">{{ route.name }}</span>
+              </span>
+            </button>
+          }
+        </div>
+      }
     </div>
   </div>
 
-  <!-- Bottom Sheet Overlay -->
+  <div class="absolute top-24 right-4 z-10 flex flex-col gap-2">
+    <button
+      type="button"
+      class="btn btn-circle btn-sm bg-white text-gray-800 shadow-md border-none"
+      (click)="zoomIn()"
+      aria-label="Acercar mapa"
+    >
+      <span class="icon-[lucide--plus] text-lg" aria-hidden="true"></span>
+    </button>
+    <button
+      type="button"
+      class="btn btn-circle btn-sm bg-white text-gray-800 shadow-md border-none"
+      (click)="zoomOut()"
+      aria-label="Alejar mapa"
+    >
+      <span class="icon-[lucide--minus] text-lg" aria-hidden="true"></span>
+    </button>
+    <button
+      type="button"
+      class="btn btn-circle btn-sm bg-white text-primary shadow-md border-none"
+      (click)="centerOnLocation()"
+      [attr.aria-label]="
+        isAuthenticated() ? 'Usar mi ubicación' : 'Inicia sesión para usar tu ubicación'
+      "
+    >
+      <span class="icon-[lucide--locate-fixed] text-lg" aria-hidden="true"></span>
+    </button>
+  </div>
+
   <div
     class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-[0_-4px_10px_rgba(0,0,0,0.1)] z-10 pb-24 pt-2"
   >
-    <!-- Drag Handle -->
     <div class="flex justify-center mb-3">
       <div class="w-12 h-1.5 bg-gray-300 rounded-full"></div>
     </div>
 
-    <!-- Scrollable content -->
     <div class="px-5 max-h-[40vh] overflow-y-auto flex flex-col gap-3 pb-4">
+      @if (!isAuthenticated()) {
+        <div class="rounded-2xl bg-blue-50 border border-blue-100 p-4 text-sm text-gray-700">
+          <p class="font-semibold text-primary">Explora el mapa como invitado</p>
+          <p class="mt-1">Inicia sesión para usar tu ubicación y recibir sugerencias cercanas.</p>
+        </div>
+      } @else if (!hasLocation()) {
+        <div class="rounded-2xl bg-blue-50 border border-blue-100 p-4 text-sm text-gray-700">
+          <p class="font-semibold text-primary">Encuentra rutas cerca de ti</p>
+          <p class="mt-1">
+            Usaremos tu ubicación únicamente para mostrar rutas cercanas y sugeridas.
+          </p>
+          <button
+            type="button"
+            class="btn btn-sm bg-primary text-white border-none mt-3"
+            (click)="requestLocation()"
+            [disabled]="isLocating()"
+          >
+            @if (isLocating()) {
+              <span class="icon-[lucide--loader-circle] animate-spin" aria-hidden="true"></span>
+              Obteniendo ubicación...
+            } @else {
+              <span class="icon-[lucide--map-pin]" aria-hidden="true"></span>
+              Usar mi ubicación
+            }
+          </button>
+        </div>
+      }
+
+      @if (locationMessage()) {
+        <div
+          class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800"
+          role="status"
+        >
+          {{ locationMessage() }}
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <div
+          class="rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700"
+          role="alert"
+        >
+          {{ errorMessage() }}
+        </div>
+      }
+
+      @if (isLoadingRoute()) {
+        <div class="flex items-center justify-center gap-2 py-3 text-gray-500" role="status">
+          <span class="icon-[lucide--loader-circle] animate-spin" aria-hidden="true"></span>
+          <span>Cargando recorrido...</span>
+        </div>
+      }
+
       @for (route of nearbyRoutes(); track route.id) {
         <app-route-card [route]="route" (pay)="onPayRoute($event)" />
+      } @empty {
+        @if (hasLocation() && !isLoadingRoute() && !locationMessage()) {
+          <p class="text-center text-sm text-gray-500 py-3">No hay rutas cercanas para mostrar.</p>
+        }
       }
     </div>
   </div>

@@ -23,17 +23,15 @@ export const routes: Routes = [
     path: 'auth/register',
     canActivate: [guestGuard],
     loadComponent: () =>
-      import('./features/auth/login/login.component').then((m) => m.LoginComponent), // Temporal hasta que esté lista la vista de registro
+      import('./features/auth/register/register.component').then((m) => m.RegisterComponent),
   },
   {
     path: 'map',
-    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/map/map-view.component').then((m) => m.MapViewComponent),
   },
   {
     path: 'routes',
-    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/routes/routes-view.component').then((m) => m.RoutesViewComponent),
   },

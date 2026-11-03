@@ -23,11 +23,20 @@ Entregar un flujo frontend funcional para:
 ## Estado inicial relevante
 
 - El login, `AuthService`, `authGuard`, `guestGuard` y el interceptor JWT ya existen parcialmente.
-- `/auth/register` todavía carga temporalmente el componente de login.
-- `/map` y `/routes` están protegidas actualmente, aunque deberán ser accesibles para invitados.
+- `/auth/register` ya utiliza un componente propio conectado al backend.
+- `/map` y `/routes` son accesibles para invitados; las acciones privadas se redirigen a autenticación.
 - El servicio de rutas todavía inicia con datos mock y no actualiza completamente su estado después de cargar la API.
 - El mapa usa Leaflet, muestra una ubicación fija de San Miguel y tiene los controles visuales de zoom desactivados.
 - La rama `feature/user-profile` solo modifica los archivos del perfil en el estado revisado.
+
+## Progreso implementado
+
+- Fase 1: implementada en `core/auth-integration`.
+- Fase 2: implementada parcialmente en esta misma rama: acceso público a mapa/rutas, restricciones de pago/guardado/sugerencias y cierre de sesión desde el header.
+- Fase 3: implementada: modelos separados para resumen, detalle y proximidad; servicio conectado al contrato real y sin datos mock como estado normal.
+- Fase 4: implementada parcialmente: página de Rutas conectada, filtros compatibles, estados de carga/error y guardado local persistido.
+- Fase 5: implementada parcialmente: controles de zoom, búsqueda manual, detalle de recorridos, ubicación autenticada y rutas cercanas. La UX pendiente está documentada en `docs/phase-5-map-ux-plan.md`.
+- Pendiente de Fase 2: completar cualquier aviso visual compartido para acciones privadas y revisar el flujo con la UI final.
 
 ## Fases
 
@@ -132,7 +141,7 @@ Criterios de aceptación:
 - El mapa muestra controles de zoom funcionales.
 - Un invitado puede ver y explorar el mapa sin que se solicite ubicación.
 - Un usuario autenticado puede activar su ubicación después de aceptar el aviso correspondiente y conceder el permiso del navegador.
-- La ubicación propia no se solicita durante login ni automáticamente al cargar toda la aplicación.
+- La ubicación propia no se solicita durante login ni al cargar toda la aplicación; se solicita al entrar a la vista del mapa si el usuario está autenticado.
 - Las rutas reales se dibujan correctamente por segmentos y sentido.
 - Si el usuario no concede ubicación, el mapa sigue siendo usable para búsqueda manual.
 

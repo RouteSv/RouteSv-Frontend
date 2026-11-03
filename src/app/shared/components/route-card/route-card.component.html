@@ -76,7 +76,7 @@
 
   <!-- Descripción del recorrido -->
   <p class="font-bold italic text-[13px] text-black pr-4 leading-relaxed select-none mb-3">
-    {{ route().description }}
+    {{ route().name }}
   </p>
 
   <!-- Tarifa regular fija -->
@@ -86,5 +86,10 @@
     <p class="font-bold text-lg text-black leading-none">
       {{ route().fare | currency: 'USD' : 'symbol' : '1.2-2' }}
     </p>
+    @if (route().specialFare !== null) {
+      <p class="text-[12px] text-gray-500 mt-1">
+        Tarifa especial: {{ route().specialFare | currency: 'USD' : 'symbol' : '1.2-2' }}
+      </p>
+    }
   </div>
 </article>

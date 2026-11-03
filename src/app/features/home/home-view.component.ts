@@ -1,8 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { BusRouteService } from '../../core/services/bus-route.service';
-import { BusRoute } from '../../core/models/route.model';
+import { RouteSummary } from '../../core/models/route.model';
 import { RouteCardComponent } from '../../shared/components/route-card/route-card.component';
 import { SearchBarComponent } from '../../shared/components/search-bar/search-bar.component';
 import { HeaderComponent } from '../../layout/header/header.component';
@@ -12,7 +12,7 @@ import { HeaderComponent } from '../../layout/header/header.component';
   imports: [RouteCardComponent, SearchBarComponent, HeaderComponent],
   templateUrl: './home-view.component.html',
 })
-export class HomeViewComponent {
+export class HomeViewComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly busRouteService = inject(BusRouteService);
   private readonly router = inject(Router);
@@ -20,21 +20,27 @@ export class HomeViewComponent {
   readonly username = computed(() => this.authService.currentUser()?.fullName ?? 'Pasajero');
   readonly recentRoutes = this.busRouteService.recentRoutes;
 
+  ngOnInit(): void {
+    if (this.recentRoutes().length === 0) {
+      this.busRouteService.loadRoutes().subscribe();
+    }
+  }
+
   goToMap(): void {
     this.router.navigate(['/map']);
   }
 
-  onPayRoute(route: BusRoute): void {
+  onPayRoute(route: RouteSummary): void {
     this.busRouteService.selectRoute(route);
     this.router.navigate(['/payment']);
   }
 
-  onViewOnMap(route: BusRoute): void {
+  onViewOnMap(route: RouteSummary): void {
     this.busRouteService.selectRoute(route);
     this.router.navigate(['/map']);
   }
 
-  onToggleSaveRoute(route: BusRoute): void {
+  onToggleSaveRoute(route: RouteSummary): void {
     this.busRouteService.toggleSaveRoute(route.id);
   }
 }

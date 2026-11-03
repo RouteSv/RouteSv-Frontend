@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
-import { BusRoute } from '../../../core/models/route.model';
+import { RouteSummary } from '../../../core/models/route.model';
 
 @Component({
   selector: 'app-route-card',
@@ -8,11 +8,11 @@ import { BusRoute } from '../../../core/models/route.model';
   templateUrl: './route-card.component.html',
 })
 export class RouteCardComponent {
-  readonly route = input.required<BusRoute>();
+  readonly route = input.required<RouteSummary>();
 
-  readonly pay = output<BusRoute>();
-  readonly viewOnMap = output<BusRoute>();
-  readonly toggleSave = output<BusRoute>();
+  readonly pay = output<RouteSummary>();
+  readonly viewOnMap = output<RouteSummary>();
+  readonly toggleSave = output<RouteSummary>();
 
   onPayClick(event: MouseEvent): void {
     event.stopPropagation();
