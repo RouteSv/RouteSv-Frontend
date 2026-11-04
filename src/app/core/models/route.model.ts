@@ -1,35 +1,36 @@
+export type RouteType = 'BUS' | 'MICROBUS';
+export type RouteDirection = 'outbound' | 'inbound';
+
 export interface GeoPoint {
   lat: number;
   lng: number;
 }
 
-export interface BusStop {
+/** Datos disponibles en GET /api/routes. */
+export interface RouteSummary {
   id: string;
+  code: string;
+  type: RouteType;
   name: string;
-  location: GeoPoint;
-  order: number;
-  isTerminal?: boolean;
-}
-
-export interface BusRoute {
-  id: string;
-  code: string; // Ej: "42B", "101D", "52"
-  name: string; // Ej: "Santa Tecla - Metrocentro"
-  description?: string;
-  color: string; // Color HEX para dibujar en Google Maps
-  fare: number; // Tarifa en USD (ej. 0.35)
-  path: GeoPoint[]; // Coordenadas que forman el recorrido en el mapa
-  stops: BusStop[]; // Lista ordenada de paradas
-  operatingHours?: {
-    start: string; // Ej: "05:00"
-    end: string; // Ej: "21:00"
-  };
-  isActive?: boolean;
+  fare: number;
+  specialFare: number | null;
+  color: string;
+  priority: boolean;
   isSaved?: boolean;
 }
 
+/** Datos completos disponibles en GET /api/routes/:id. */
+export interface RouteDetail extends RouteSummary {
+  description: string;
+  outbound: GeoPoint[][];
+  inbound: GeoPoint[][];
+  source: string;
+}
+
+/** Datos disponibles en GET /api/routes/nearby. */
 export interface RouteProximityResult {
-  route: BusRoute;
-  nearestStop: BusStop;
+  route: RouteSummary;
   distanceMeters: number;
+  nearestPoint: GeoPoint;
+  direction: RouteDirection;
 }

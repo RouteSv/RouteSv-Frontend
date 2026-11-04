@@ -27,8 +27,16 @@ export class App {
     return url === '/map' || url.startsWith('/map?');
   });
 
+  readonly isAuthView = computed(() => {
+    const url = this.currentUrl();
+    return url.startsWith('/auth');
+  });
+
   readonly showBottomNav = computed(() => {
     const url = this.currentUrl();
-    return !url.startsWith('/payment') && !url.startsWith('/pagar');
+    if (url.startsWith('/payment') || url.startsWith('/pagar') || url.startsWith('/auth')) {
+      return false;
+    }
+    return true;
   });
 }

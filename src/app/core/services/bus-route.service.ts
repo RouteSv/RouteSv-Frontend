@@ -1,92 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
+import { Observable, finalize, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { BusRoute, RouteProximityResult } from '../models/route.model';
-
-const MOCK_ROUTES: BusRoute[] = [
-  {
-    id: '1',
-    code: '90',
-    name: 'Ruta 90',
-    description: 'Terminal de San Miguel, Mercado, Hospital, UNIVO',
-    color: '#0e2245',
-    fare: 0.35,
-    path: [
-      { lat: 13.4833, lng: -88.1833 },
-      { lat: 13.4855, lng: -88.1812 },
-      { lat: 13.4891, lng: -88.1754 },
-    ],
-    stops: [
-      {
-        id: 's1',
-        name: 'Terminal de San Miguel',
-        location: { lat: 13.4833, lng: -88.1833 },
-        order: 1,
-        isTerminal: true,
-      },
-      { id: 's2', name: 'Mercado Central', location: { lat: 13.4855, lng: -88.1812 }, order: 2 },
-      { id: 's3', name: 'Hospital Regional', location: { lat: 13.4872, lng: -88.1789 }, order: 3 },
-      { id: 's4', name: 'UNIVO San Miguel', location: { lat: 13.4891, lng: -88.1754 }, order: 4 },
-    ],
-  },
-  {
-    id: '2',
-    code: '16',
-    name: 'Ruta 16',
-    description: 'Terminal de San Miguel, Mercado, Chinameca, UNIVO, Cancha, La Tapa',
-    color: '#0e2245',
-    fare: 0.35,
-    path: [
-      { lat: 13.4833, lng: -88.1833 },
-      { lat: 13.4812, lng: -88.1865 },
-    ],
-    stops: [
-      {
-        id: 's5',
-        name: 'Terminal de San Miguel',
-        location: { lat: 13.4833, lng: -88.1833 },
-        order: 1,
-        isTerminal: true,
-      },
-      {
-        id: 's6',
-        name: 'UNIVO Ciudad Universitaria',
-        location: { lat: 13.4812, lng: -88.1865 },
-        order: 2,
-      },
-    ],
-  },
-  {
-    id: '3',
-    code: '4',
-    name: 'Ruta 4',
-    description: 'Terminal de San Miguel, Mercado, Hospital, UNIVO',
-    color: '#0e2245',
-    fare: 0.35,
-    path: [],
-    stops: [],
-  },
-  {
-    id: '4',
-    code: '101',
-    name: 'Ruta 101',
-    description: 'Santa Tecla - San Salvador, Centro Histórico',
-    color: '#0e2245',
-    fare: 0.35,
-    path: [],
-    stops: [],
-  },
-  {
-    id: '5',
-    code: '44',
-    name: 'Ruta 44',
-    description: 'Ayutuxtepeque - Antiguo Cuscatlán, UCA',
-    color: '#0e2245',
-    fare: 0.35,
-    path: [],
-    stops: [],
-  },
-];
+import { RouteDetail, RouteProximityResult, RouteSummary } from '../models/route.model';
 
 @Injectable({
   providedIn: 'root',
@@ -94,40 +10,78 @@ const MOCK_ROUTES: BusRoute[] = [
 export class BusRouteService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/routes`;
+  private readonly savedRouteIds = this.readSavedRouteIds();
 
-  readonly routes = signal<BusRoute[]>(MOCK_ROUTES);
-  readonly recentRoutes = signal<BusRoute[]>(MOCK_ROUTES.slice(0, 4));
-  readonly selectedRoute = signal<BusRoute | null>(null);
-  readonly isLoading = signal<boolean>(false);
+  readonly routes = signal<RouteSummary[]>([]);
+  readonly recentRoutes = signal<RouteSummary[]>([]);
+  readonly selectedRoute = signal<RouteSummary | null>(null);
+  readonly selectedRouteDetail = signal<RouteDetail | null>(null);
+  readonly isLoading = signal(false);
+  readonly errorMessage = signal<string | null>(null);
 
-  loadRoutes() {
+  loadRoutes(): Observable<RouteSummary[]> {
+    this.errorMessage.set(null);
     this.isLoading.set(true);
-    return this.http.get<BusRoute[]>(this.apiUrl);
+
+    return this.http.get<RouteSummary[]>(this.apiUrl).pipe(
+      tap((routes) => {
+        const routesWithSavedState = routes.map((route) => ({
+          ...route,
+          isSaved: this.savedRouteIds.has(route.id),
+        }));
+        this.routes.set(routesWithSavedState);
+        this.recentRoutes.set(routesWithSavedState.slice(0, 4));
+      }),
+      tap({
+        error: () => this.errorMessage.set('No se pudieron cargar las rutas.'),
+      }),
+      finalize(() => this.isLoading.set(false)),
+    );
   }
 
-  selectRoute(route: BusRoute | null): void {
+  getRouteDetail(routeId: string): Observable<RouteDetail> {
+    return this.http
+      .get<RouteDetail>(`${this.apiUrl}/${routeId}`)
+      .pipe(tap((route) => this.selectedRouteDetail.set(route)));
+  }
+
+  selectRoute(route: RouteSummary | null): void {
     this.selectedRoute.set(route);
+    this.selectedRouteDetail.set(null);
   }
 
   toggleSaveRoute(routeId: string): void {
-    const updateFn = (list: BusRoute[]) =>
-      list.map((r) => (r.id === routeId ? { ...r, isSaved: !r.isSaved } : r));
+    if (this.savedRouteIds.has(routeId)) {
+      this.savedRouteIds.delete(routeId);
+    } else {
+      this.savedRouteIds.add(routeId);
+    }
+
+    this.persistSavedRouteIds();
+
+    const updateFn = (list: RouteSummary[]) =>
+      list.map((route) => (route.id === routeId ? { ...route, isSaved: !route.isSaved } : route));
+
     this.routes.update(updateFn);
     this.recentRoutes.update(updateFn);
   }
 
-  searchRoutes(query: string): BusRoute[] {
-    const q = query.toLowerCase().trim();
-    if (!q) return this.routes();
+  searchRoutes(query: string): RouteSummary[] {
+    const normalizedQuery = query.toLowerCase().trim();
+    if (!normalizedQuery) return this.routes();
+
     return this.routes().filter(
-      (r) =>
-        r.code.toLowerCase().includes(q) ||
-        r.name.toLowerCase().includes(q) ||
-        (r.description && r.description.toLowerCase().includes(q)),
+      (route) =>
+        route.code.toLowerCase().includes(normalizedQuery) ||
+        route.name.toLowerCase().includes(normalizedQuery),
     );
   }
 
-  getNearbyRoutes(lat: number, lng: number, radiusMeters = 500) {
+  getNearbyRoutes(
+    lat: number,
+    lng: number,
+    radiusMeters = 500,
+  ): Observable<RouteProximityResult[]> {
     return this.http.get<RouteProximityResult[]>(`${this.apiUrl}/nearby`, {
       params: {
         lat: lat.toString(),
@@ -135,5 +89,26 @@ export class BusRouteService {
         radius: radiusMeters.toString(),
       },
     });
+  }
+
+  private readSavedRouteIds(): Set<string> {
+    try {
+      const stored = localStorage.getItem('routesv_saved_route_ids');
+      const parsed: unknown = stored ? JSON.parse(stored) : [];
+      const ids = Array.isArray(parsed)
+        ? parsed.filter((id): id is string => typeof id === 'string')
+        : [];
+      return new Set(ids);
+    } catch {
+      return new Set<string>();
+    }
+  }
+
+  private persistSavedRouteIds(): void {
+    try {
+      localStorage.setItem('routesv_saved_route_ids', JSON.stringify([...this.savedRouteIds]));
+    } catch {
+      // La persistencia local es opcional; la UI sigue funcionando en memoria.
+    }
   }
 }

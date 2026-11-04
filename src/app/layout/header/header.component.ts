@@ -16,4 +16,10 @@ export class HeaderComponent {
   readonly username = computed(() => {
     return this.customUsername() ?? this.authService.currentUser()?.fullName ?? 'Pasajero';
   });
+
+  readonly isAuthenticated = this.authService.isAuthenticated;
+
+  logout(): void {
+    this.authService.logout();
+  }
 }

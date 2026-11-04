@@ -2,9 +2,11 @@
   [class]="
     isMapView()
       ? 'h-screen w-full overflow-hidden'
-      : showBottomNav()
-        ? 'pb-16 min-h-screen'
-        : 'min-h-screen'
+      : isAuthView()
+        ? 'min-h-screen bg-gray-50'
+        : showBottomNav()
+          ? 'pb-16 min-h-screen'
+          : 'min-h-screen'
   "
 >
   <router-outlet />

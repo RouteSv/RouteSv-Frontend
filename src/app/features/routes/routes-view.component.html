@@ -48,8 +48,36 @@
     </button>
   </div>
 
+  @if (isLoading()) {
+    <div class="flex items-center justify-center gap-2 py-8 text-gray-500" role="status">
+      <span class="icon-[lucide--loader-circle] animate-spin text-xl" aria-hidden="true"></span>
+      <span>Cargando rutas...</span>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="btn btn-sm mt-3" (click)="reloadRoutes()">Reintentar</button>
+    </div>
+  }
+
+  @if (routeErrorMessage()) {
+    <div
+      class="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+      role="alert"
+    >
+      {{ routeErrorMessage() }}
+    </div>
+  }
+
+  @if (openingRouteId()) {
+    <div class="mb-4 flex items-center gap-2 text-sm text-gray-500" role="status">
+      <span class="icon-[lucide--loader-circle] animate-spin" aria-hidden="true"></span>
+      <span>Cargando recorrido en el mapa...</span>
+    </div>
+  }
+
   <!-- Lista de Rutas Filtradas -->
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-4" [attr.aria-busy]="isLoading()">
     @for (route of filteredRoutes(); track route.id) {
       <app-route-card
         [route]="route"
