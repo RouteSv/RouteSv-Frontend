@@ -53,6 +53,18 @@ export const routes: Routes = [
       import('./features/profile/profile-view.component').then((m) => m.ProfileViewComponent),
   },
   {
+    path: 'profile/help',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/profile/help/help-view.component').then((m) => m.HelpViewComponent),
+  },
+  {
+    path: 'profile/terms',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/profile/terms/terms-view.component').then((m) => m.TermsViewComponent),
+  },
+  {
     path: '**',
     redirectTo: 'auth/login',
   },
