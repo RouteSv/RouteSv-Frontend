@@ -44,6 +44,11 @@
 - Panel inferior con expansión, contracción y arrastre.
 - Tile provider principal OpenStreetMap y fallback a CARTO.
 
+### Pago de pasaje
+
+- La pantalla protegida `/payment` identifica la unidad a partir de su QR. Permite usar la cámara o subir una foto.
+- El resumen muestra ruta, unidad y tarifa indicada en el QR. La API verifica el precio cuando se crea la orden.
+
 ## Pendiente
 
 - Validar visualmente el mapa con backend y tiles disponibles en el entorno final.
@@ -54,6 +59,7 @@
 - Implementar búsqueda real de destinos cuando exista un endpoint compatible.
 - Revisar UX final del mapa en móvil, especialmente el gesto de arrastre del panel.
 - Añadir pruebas de integración con un backend de prueba o mocks de API compartidos.
+- Conectar la pantalla de pago a PayPal, mostrar el ticket y verificar el flujo con el lector del conductor.
 - Resolver o documentar el comportamiento del runner completo de Vitest cuando el entorno produzca errores `ENOENT` temporales.
 
 ## Pruebas unitarias añadidas
