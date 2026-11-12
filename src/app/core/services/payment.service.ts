@@ -16,12 +16,20 @@ export class PaymentService {
   parseQRContent(content: string): BusUnitQRData | null {
     try {
       const data = JSON.parse(content) as Partial<BusUnitQRData>;
-      if (data.busId && data.routeCode && typeof data.fare === 'number') {
+      if (
+        typeof data?.busId === 'string' &&
+        data.busId.trim() &&
+        typeof data.routeCode === 'string' &&
+        data.routeCode.trim() &&
+        typeof data.fare === 'number' &&
+        Number.isFinite(data.fare) &&
+        data.fare > 0
+      ) {
         const unit: BusUnitQRData = {
           busId: data.busId,
           routeCode: data.routeCode,
-          unitNumber: data.unitNumber ?? 'N/A',
-          driverName: data.driverName,
+          unitNumber: typeof data.unitNumber === 'string' ? data.unitNumber : 'N/A',
+          driverName: typeof data.driverName === 'string' ? data.driverName : undefined,
           fare: data.fare,
         };
         this.currentScannedUnit.set(unit);

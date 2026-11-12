@@ -1,0 +1,31 @@
+<div [id]="readerId" class="mx-auto w-full overflow-hidden rounded-2xl"></div>
+
+<div class="flex flex-col gap-3">
+  @if (cameraActive()) {
+    <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="closeCamera()">
+      Cerrar cámara
+    </button>
+  } @else {
+    <button type="button" class="btn btn-warning" [disabled]="busy()" (click)="openCamera()">
+      <span class="icon-[lucide--camera]" aria-hidden="true"></span>
+      Abrir cámara
+    </button>
+    <label class="flex flex-col gap-2 text-sm">
+      O sube una foto del QR
+      <input
+        #qrFile
+        type="file"
+        accept="image/*"
+        class="file-input w-full"
+        [disabled]="busy()"
+        (change)="readFile(qrFile)"
+      />
+    </label>
+  }
+  @if (busy()) {
+    <p role="status" class="text-sm">Procesando…</p>
+  }
+  @if (error()) {
+    <p role="alert" class="text-sm text-red-300">{{ error() }}</p>
+  }
+</div>
