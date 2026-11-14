@@ -26,6 +26,12 @@ export const routes: Routes = [
       import('./features/auth/register/register.component').then((m) => m.RegisterComponent),
   },
   {
+    path: 'terms',
+    data: { hideBottomNav: true },
+    loadComponent: () =>
+      import('./features/profile/terms/terms-view.component').then((m) => m.TermsViewComponent),
+  },
+  {
     path: 'map',
     loadComponent: () =>
       import('./features/map/map-view.component').then((m) => m.MapViewComponent),
@@ -61,6 +67,7 @@ export const routes: Routes = [
   {
     path: 'profile/terms',
     canActivate: [authGuard],
+    data: { hideBottomNav: true },
     loadComponent: () =>
       import('./features/profile/terms/terms-view.component').then((m) => m.TermsViewComponent),
   },

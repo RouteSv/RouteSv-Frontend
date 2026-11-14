@@ -6,52 +6,28 @@
     type="text"
     [formControl]="searchControl"
     [placeholder]="placeholder()"
-    (focus)="searchActive.set(true)"
+    (focus)="onFocus()"
     (blur)="onBlur()"
-    aria-label="Buscar destino, ruta o parada"
+    aria-label="Buscar una ruta"
+    aria-describedby="search-bar-hint"
     class="w-full bg-[#f4f4f4] text-gray-800 rounded-full py-3.5 pl-12 pr-4 outline-none focus:bg-white focus:shadow-md focus:ring-2 focus:ring-[#0e2245] text-sm transition-all"
   />
+
+  <span id="search-bar-hint" class="sr-only">
+    Busca rutas desde el mapa. La búsqueda de destinos aún no está disponible.
+  </span>
 
   @if (searchActive() && showSuggestions()) {
     <div
       class="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden z-30"
+      role="status"
+      aria-live="polite"
     >
       <div class="p-2">
-        <!-- Overlay de origen / destino rápido -->
-        <div class="bg-gray-50 rounded-xl border border-gray-200 mb-2 p-2">
-          <div class="flex items-center gap-3 p-2 text-sm text-gray-600">
-            <span class="icon-[lucide--map-pin] text-gray-400"></span>
-            Mi casa, colonia San Juan
-          </div>
-          <div class="h-px bg-gray-200 ml-9 my-1"></div>
-          <div class="flex items-center gap-3 p-2 text-sm text-gray-600">
-            <span class="icon-[lucide--search] text-gray-400"></span>
-            Buscar ruta, destino o parada...
-          </div>
+        <div class="flex items-start gap-3 rounded-xl bg-gray-50 p-3 text-sm text-gray-600">
+          <span class="icon-[lucide--map] mt-0.5 text-gray-400" aria-hidden="true"></span>
+          <span>Busca rutas desde el mapa. La búsqueda de destinos aún no está disponible.</span>
         </div>
-
-        <!-- Sugerencias populares hacia el mapa -->
-        <button
-          type="button"
-          (mousedown)="onSelect('Terminal de San Miguel')"
-          class="w-full text-left p-3 hover:bg-gray-50 rounded-lg text-sm text-gray-700 font-medium"
-        >
-          Terminal de San Miguel
-        </button>
-        <button
-          type="button"
-          (mousedown)="onSelect('UNIVO San Miguel')"
-          class="w-full text-left p-3 hover:bg-gray-50 rounded-lg text-sm text-gray-500"
-        >
-          UNIVO San Miguel
-        </button>
-        <button
-          type="button"
-          (mousedown)="onSelect('UNIVO Ciudad Universitaria')"
-          class="w-full text-left p-3 hover:bg-gray-50 rounded-lg text-sm text-gray-500"
-        >
-          UNIVO Ciudad Universitaria
-        </button>
       </div>
     </div>
   }

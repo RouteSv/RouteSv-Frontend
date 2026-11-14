@@ -4,12 +4,9 @@
 >
   <a
     routerLink="/home"
-    #r1="routerLinkActive"
-    routerLinkActive
-    [routerLinkActiveOptions]="{ exact: true }"
     aria-label="Ir a Inicio"
     [class]="
-      r1.isActive
+      isHomeActive()
         ? 'flex flex-col items-center justify-center w-[72px] h-[60px] rounded-2xl transition-colors mt-2 bg-[#0e2245] text-[#f5d020]'
         : 'flex flex-col items-center justify-center w-[72px] h-[60px] rounded-2xl transition-colors mt-2 text-black hover:bg-gray-50'
     "

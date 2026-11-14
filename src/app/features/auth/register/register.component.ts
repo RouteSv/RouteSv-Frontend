@@ -59,6 +59,10 @@ export class RegisterComponent {
         nonNullable: true,
         validators: [Validators.required],
       }),
+      acceptTerms: new FormControl(false, {
+        nonNullable: true,
+        validators: [Validators.requiredTrue],
+      }),
     },
     { validators: matchingPasswordsValidator },
   );
@@ -77,6 +81,10 @@ export class RegisterComponent {
 
   get confirmPasswordControl() {
     return this.registerForm.controls.confirmPassword;
+  }
+
+  get acceptTermsControl() {
+    return this.registerForm.controls.acceptTerms;
   }
 
   nameError(): string {
@@ -111,6 +119,12 @@ export class RegisterComponent {
     if (!control.errors || (!control.dirty && !control.touched)) return '';
     if (control.errors['required']) return 'Confirma tu contraseña';
     return 'Las contraseñas no coinciden';
+  }
+
+  termsError(): string {
+    const control = this.acceptTermsControl;
+    if (!control.errors || (!control.dirty && !control.touched)) return '';
+    return 'Debes aceptar los términos y condiciones para registrarte';
   }
 
   togglePasswordVisibility(): void {

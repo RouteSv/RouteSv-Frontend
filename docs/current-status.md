@@ -2,7 +2,7 @@
 
 ## Rama y commit de referencia
 
-- Rama: `core/auth-integration`.
+- Rama: `chore/user-experience`.
 - El trabajo acumulado de Auth, acceso, rutas, mapa y documentación se mantiene en esta rama.
 - Antes de continuar con cambios mayores, revisar `git status` y conservar el trabajo de la rama `feature/user-profile` separado.
 
@@ -23,6 +23,8 @@
 - Pago, perfil, guardado y sugerencias requieren autenticación.
 - Login y registro conservan `returnUrl` cuando corresponde.
 - El bottom bar usa `/home` para Inicio.
+- `/terms` es público para consultar los términos desde el registro; `/profile/terms` continúa protegido.
+- El registro requiere aceptación explícita de los términos en la interfaz; el backend todavía no persiste esa aceptación.
 
 ### Rutas
 
@@ -42,17 +44,29 @@
 - Ubicación automática al entrar al mapa para usuarios autenticados, respetando el estado de permisos del navegador.
 - Rutas cercanas mediante `/api/routes/nearby`.
 - Panel inferior con expansión, contracción y arrastre.
+- El panel muestra rutas cercanas y permite explorar el resto de rutas disponibles sin ubicación.
+- La tarjeta de ruta usa una variante visual de mapa; la selección se realiza mediante “Ver en el mapa”.
+- El encuadre de la ruta considera el espacio ocupado por el panel inferior sin reajustar la cámara al abrirlo o cerrarlo.
+- La ubicación automática agrega el marcador y sugerencias, pero no desplaza la cámara de una ruta seleccionada.
 - Tile provider principal OpenStreetMap y fallback a CARTO.
+
+### Búsqueda y Home
+
+- La barra de Home abre el mapa al enfocarse.
+- La búsqueda se conserva mediante `q`; Home entra con `mode=search`, `focus=search` y `panel=collapsed`.
+- El buscador del mapa recibe el foco al entrar desde Home.
+- Las sugerencias estáticas de destinos fueron retiradas porque el backend todavía no expone búsqueda de destinos.
 
 ## Pendiente
 
 - Validar visualmente el mapa con backend y tiles disponibles en el entorno final.
 - Mejorar el diseño visual del login/register según Figma.
 - Crear el contenido navegable de la política de privacidad y enlazarlo desde el registro.
+- Revisar el contenido legal de términos y definir versionado/persistencia de aceptación con backend.
 - Añadir persistencia backend para rutas guardadas si dejan de ser una simulación local.
 - Añadir paradas y nombres de paradas si el backend los incorpora.
 - Implementar búsqueda real de destinos cuando exista un endpoint compatible.
-- Revisar UX final del mapa en móvil, especialmente el gesto de arrastre del panel.
+- Validar visualmente en móvil el encuadre de rutas, la prioridad frente a ubicación y el gesto de arrastre del panel.
 - Añadir pruebas de integración con un backend de prueba o mocks de API compartidos.
 - Resolver o documentar el comportamiento del runner completo de Vitest cuando el entorno produzca errores `ENOENT` temporales.
 
@@ -61,4 +75,5 @@
 - `AuthService`: login, registro y logout.
 - `BusRouteService`: carga, errores, detalle, proximidad y guardado local.
 - `HomeViewComponent`: búsqueda, navegación al mapa y errores de detalle.
-- `MapViewComponent`: panel, selección de búsqueda y arrastre.
+- `MapViewComponent`: inicialización de Leaflet, capas base y de rutas, dibujo de ida/regreso,
+  rutas sin geometría, panel, selección de búsqueda y arrastre.

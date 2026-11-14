@@ -1,4 +1,13 @@
-import { AfterViewInit, Component, computed, inject, OnDestroy, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  OnDestroy,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import * as L from 'leaflet';
@@ -25,17 +34,45 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   private baseLayer: L.TileLayer | undefined;
   private hasSwitchedTileProvider = false;
   private userLocation: GeoPoint | null = null;
+  private selectedRouteBounds: L.LatLngBounds | null = null;
   private panelDragStartY: number | null = null;
   private panelDragged = false;
+  private openedForSearch = false;
+  private panelResizeObserver: ResizeObserver | undefined;
+  private mapResizeFrame: number | null = null;
 
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly searchQuery = signal('');
   readonly nearbyRoutes = signal<RouteSummary[]>([]);
   readonly isSheetExpanded = signal(false);
+  readonly showAllRoutes = signal(false);
+  readonly panelDragOffset = signal(0);
+  readonly isPanelDragging = signal(false);
+  readonly mapSheet = viewChild<ElementRef<HTMLElement>>('mapSheet');
+  readonly mapSearchInput = viewChild<ElementRef<HTMLInputElement>>('mapSearch');
+  readonly allRoutes = this.busRouteService.routes;
   readonly visibleNearbyRoutes = computed(() => {
     const selectedId = this.selectedRoute()?.id;
     return this.nearbyRoutes().filter((route) => route.id !== selectedId);
   });
+  readonly exploreRoutes = computed(() => {
+    const selectedId = this.selectedRoute()?.id;
+    const nearbyIds = new Set(this.nearbyRoutes().map((route) => route.id));
+
+    return this.allRoutes()
+      .filter((route) => route.id !== selectedId && !nearbyIds.has(route.id))
+      .sort(
+        (first, second) =>
+          Number(second.priority) - Number(first.priority) || first.code.localeCompare(second.code),
+      );
+  });
+  readonly visibleExploreRoutes = computed(() => {
+    const routes = this.exploreRoutes();
+    return this.showAllRoutes() ? routes : routes.slice(0, 6);
+  });
+  readonly hasMoreExploreRoutes = computed(
+    () => this.exploreRoutes().length > this.visibleExploreRoutes().length,
+  );
   readonly searchResults = computed(() => {
     const query = this.searchQuery().trim();
     return query ? this.busRouteService.searchRoutes(query).slice(0, 5) : [];
@@ -52,12 +89,28 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.initMap();
-    requestAnimationFrame(() => this.map?.invalidateSize({ pan: false }));
-    const initialQuery = this.route.snapshot.queryParamMap.get('q');
+    this.observePanelSize();
+
+    const queryParams = this.route.snapshot.queryParamMap;
+    const initialQuery = queryParams.get('q');
     if (initialQuery) {
       this.searchControl.setValue(initialQuery);
       this.searchQuery.set(initialQuery);
     }
+
+    const enteredSearch =
+      queryParams.get('mode') === 'search' || queryParams.get('focus') === 'search';
+    this.openedForSearch = enteredSearch;
+    if (enteredSearch || queryParams.get('panel') === 'collapsed') {
+      this.isSheetExpanded.set(false);
+    } else if (queryParams.get('panel') === 'expanded') {
+      this.isSheetExpanded.set(true);
+    }
+
+    requestAnimationFrame(() => {
+      this.map?.invalidateSize({ pan: false });
+      if (enteredSearch) this.focusSearchInput();
+    });
     this.loadRoutesForSearch();
 
     if (this.isAuthenticated()) {
@@ -74,6 +127,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.panelResizeObserver?.disconnect();
+    if (this.mapResizeFrame !== null) cancelAnimationFrame(this.mapResizeFrame);
     this.map?.remove();
     this.routeLayer.clearLayers();
     this.locationLayer.clearLayers();
@@ -83,11 +138,20 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.searchQuery.set(this.searchControl.value);
   }
 
+  onPanelTransitionEnd(event: TransitionEvent): void {
+    if (event.propertyName !== 'height' && event.propertyName !== 'max-height') return;
+    this.invalidateMapSize();
+  }
+
   selectSearchResult(route: RouteSummary): void {
     this.searchControl.setValue(route.code);
     this.searchQuery.set(route.code);
     this.busRouteService.selectRoute(route);
     this.loadSelectedRoute(route);
+  }
+
+  showMoreRoutes(): void {
+    this.showAllRoutes.set(true);
   }
 
   toggleSheet(): void {
@@ -96,17 +160,24 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       return;
     }
     this.isSheetExpanded.update((expanded) => !expanded);
+    this.scheduleRouteFrame();
   }
 
   onPanelPointerDown(event: PointerEvent): void {
     this.panelDragStartY = event.clientY;
     this.panelDragged = false;
+    this.panelDragOffset.set(0);
+    this.isPanelDragging.set(true);
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   }
 
   onPanelPointerMove(event: PointerEvent): void {
     if (this.panelDragStartY === null) return;
-    if (Math.abs(event.clientY - this.panelDragStartY) > 12) this.panelDragged = true;
+    const delta = event.clientY - this.panelDragStartY;
+    if (Math.abs(delta) > 12) this.panelDragged = true;
+    if (this.panelDragged) {
+      this.panelDragOffset.set(Math.max(-240, Math.min(240, delta)));
+    }
   }
 
   onPanelPointerUp(event: PointerEvent): void {
@@ -114,9 +185,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     const delta = event.clientY - this.panelDragStartY;
     this.panelDragStartY = null;
+    this.isPanelDragging.set(false);
+    this.panelDragOffset.set(0);
     if (Math.abs(delta) < 40) return;
 
     this.isSheetExpanded.set(delta < 0);
+    this.scheduleRouteFrame();
   }
 
   requestLocation(): void {
@@ -198,6 +272,14 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.locationLayer.addTo(this.map);
   }
 
+  private observePanelSize(): void {
+    const panel = this.mapSheet()?.nativeElement;
+    if (!panel || typeof ResizeObserver === 'undefined') return;
+
+    this.panelResizeObserver = new ResizeObserver(() => this.invalidateMapSize());
+    this.panelResizeObserver.observe(panel);
+  }
+
   private switchToFallbackTiles(): void {
     if (!this.map || this.hasSwitchedTileProvider) return;
 
@@ -233,6 +315,15 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   private selectInitialRoute(): void {
     if (this.selectedRoute() || this.selectedRouteDetail()) return;
+
+    const initialQuery = this.searchQuery().trim();
+    if (initialQuery) {
+      const matchingRoute = this.busRouteService.searchRoutes(initialQuery)[0];
+      if (matchingRoute) this.selectSearchResult(matchingRoute);
+      return;
+    }
+
+    if (this.openedForSearch) return;
 
     const firstRoute = this.busRouteService.routes()[0];
     if (!firstRoute) return;
@@ -287,8 +378,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     })
       .bindTooltip('Tu ubicación', { permanent: false })
       .addTo(this.locationLayer);
-
-    this.map.setView([location.lat, location.lng], 15);
   }
 
   private drawRoute(detail: RouteDetail): void {
@@ -328,7 +417,45 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    this.map.fitBounds(bounds, { padding: [40, 40] });
+    this.selectedRouteBounds = bounds;
+    this.fitSelectedRoute();
+  }
+
+  private scheduleRouteFrame(): void {
+    this.invalidateMapSize();
+  }
+
+  private fitSelectedRoute(): void {
+    if (!this.map || !this.selectedRouteBounds) return;
+
+    this.map.invalidateSize({ pan: false });
+    const mapHeight = this.map.getSize().y;
+    if (mapHeight <= 0) return;
+
+    const sheetHeight = this.mapSheet()?.nativeElement.getBoundingClientRect().height ?? 0;
+    const topPadding = Math.min(112, Math.max(48, Math.floor(mapHeight * 0.18)));
+    const minimumVisibleHeight = Math.min(180, Math.max(120, Math.floor(mapHeight * 0.28)));
+    const maximumBottomPadding = Math.max(32, mapHeight - topPadding - minimumVisibleHeight);
+    const bottomPadding = Math.min(Math.max(sheetHeight + 16, 48), maximumBottomPadding);
+
+    this.map.fitBounds(this.selectedRouteBounds, {
+      paddingTopLeft: [16, topPadding],
+      paddingBottomRight: [16, bottomPadding],
+      maxZoom: 16,
+    });
+  }
+
+  private invalidateMapSize(): void {
+    if (this.mapResizeFrame !== null) return;
+
+    this.mapResizeFrame = requestAnimationFrame(() => {
+      this.mapResizeFrame = null;
+      this.map?.invalidateSize({ pan: false });
+    });
+  }
+
+  private focusSearchInput(): void {
+    this.mapSearchInput()?.nativeElement.focus({ preventScroll: true });
   }
 
   private getLocationErrorMessage(code: number): string {

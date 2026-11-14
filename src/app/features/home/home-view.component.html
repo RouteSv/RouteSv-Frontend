@@ -3,7 +3,11 @@
   <app-header [username]="username()" />
 
   <!-- Search Bar Modularizada Compartida -->
-  <app-search-bar (searchChange)="onSearchChange($event)" (openMap)="goToMap()" />
+  <app-search-bar
+    [openMapOnFocus]="true"
+    (searchChange)="onSearchChange($event)"
+    (openMap)="goToMap()"
+  />
 
   @if (routeErrorMessage()) {
     <div

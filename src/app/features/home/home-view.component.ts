@@ -34,7 +34,14 @@ export class HomeViewComponent implements OnInit {
 
   goToMap(): void {
     const query = this.searchQuery().trim();
-    this.router.navigate(['/map'], query ? { queryParams: { q: query } } : undefined);
+    this.router.navigate(['/map'], {
+      queryParams: {
+        q: query || null,
+        mode: 'search',
+        panel: 'collapsed',
+        focus: 'search',
+      },
+    });
   }
 
   onPayRoute(route: RouteSummary): void {
