@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { BusUnitQRData, DigitalTicket, PaymentTransaction } from '../models/payment.model';
+import { BusUnitQRData, PaymentConfig, PaymentTransaction } from '../models/payment.model';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +11,10 @@ export class PaymentService {
   private readonly apiUrl = `${environment.apiUrl}/payments`;
 
   readonly currentScannedUnit = signal<BusUnitQRData | null>(null);
-  readonly currentTicket = signal<DigitalTicket | null>(null);
+
+  getConfig() {
+    return this.http.get<PaymentConfig>(`${this.apiUrl}/config`);
+  }
 
   parseQRContent(content: string): BusUnitQRData | null {
     try {

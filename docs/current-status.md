@@ -67,6 +67,8 @@
 
 - La pantalla protegida `/payment` identifica la unidad a partir de su QR. Permite usar la cámara o subir una foto.
 - El resumen muestra ruta, unidad y tarifa indicada en el QR. La API verifica el precio cuando se crea la orden.
+- El botón de PayPal crea la orden en la API y la captura después de la aprobación. El modo `mock` muestra un botón de simulación. Solo se muestra un QR de abordaje cuando el backend devuelve un ticket activo con un QR firmado.
+- Para probar, inicia el frontend en desarrollo contra el backend local, escanea el QR de una unidad y selecciona «Continuar al pago». Con `PAYPAL_MODE=mock` pulsa «Simular pago». Con `PAYPAL_MODE=sandbox` y credenciales de prueba en el backend, aprueba con una cuenta personal de Sandbox.
 
 ## Pendiente
 
@@ -78,7 +80,7 @@
 - Implementar búsqueda real de destinos cuando exista un endpoint compatible.
 - Validar visualmente en móvil el encuadre de rutas, la prioridad frente a ubicación y el gesto de arrastre del panel.
 - Añadir pruebas de integración con un backend de prueba o mocks de API compartidos.
-- Conectar la pantalla de pago a PayPal, mostrar el ticket y verificar el flujo con el lector del conductor.
+- Verificar el flujo con el lector del conductor.
 - Resolver o documentar el comportamiento del runner completo de Vitest cuando el entorno produzca errores `ENOENT` temporales.
 
 ## Pruebas unitarias añadidas
