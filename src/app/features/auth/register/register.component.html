@@ -1,4 +1,4 @@
-<div class="min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-gray-50">
+<div class="min-h-screen flex flex-col justify-center items-center px-6 py-8 bg-routesv-blue-900">
   <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8">
     <div class="flex flex-col items-center mb-8">
       <div class="flex items-center gap-2 mb-4">
@@ -169,6 +169,37 @@
         Al crear tu cuenta podrás acceder a funciones personalizadas como rutas sugeridas y
         ubicación en el mapa.
       </p>
+      <div class="flex items-start gap-3">
+        <input
+          id="accept-terms"
+          type="checkbox"
+          formControlName="acceptTerms"
+          class="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-primary focus:ring-2 focus:ring-primary/20"
+          [attr.aria-invalid]="
+            acceptTermsControl.invalid && (acceptTermsControl.dirty || acceptTermsControl.touched)
+          "
+          [attr.aria-describedby]="acceptTermsControl.invalid ? 'accept-terms-error' : null"
+        />
+        <div class="text-xs leading-relaxed text-gray-500">
+          <label for="accept-terms" class="cursor-pointer">
+            Acepto los
+            <a
+              routerLink="/terms"
+              [queryParams]="{ from: 'register' }"
+              class="text-primary hover:underline"
+              >términos y condiciones</a
+            >
+            de RouteSv.
+          </label>
+          @if (
+            acceptTermsControl.invalid && (acceptTermsControl.dirty || acceptTermsControl.touched)
+          ) {
+            <p id="accept-terms-error" class="mt-1 text-red-500" role="alert">
+              {{ termsError() }}
+            </p>
+          }
+        </div>
+      </div>
 
       <button
         type="submit"

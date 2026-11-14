@@ -1,95 +1,102 @@
 <article
+  [class.bg-routesv-blue-100]="variant() === 'map' && selected()"
+  [class.border-routesv-blue-300]="variant() === 'map' && selected()"
+  [class.shadow-md]="variant() === 'map' && selected()"
   class="bg-[#f4f5f6] rounded-2xl p-4 shadow-sm border border-gray-100 transition-all relative"
 >
-  <!-- Cabecera de la tarjeta: Código de Ruta y Botón de 3 Puntos -->
-  <div class="flex justify-between items-center mb-2">
-    <span class="bg-[#0e2245] text-white px-4 py-1 rounded-full text-sm font-bold italic shadow-sm">
-      Ruta {{ route().code }}
-    </span>
-
-    <!-- Menú desplegable DaisyUI de 3 Puntos -->
-    <div class="dropdown dropdown-end">
-      <button
-        type="button"
-        tabindex="0"
-        aria-label="Más opciones"
-        class="btn btn-ghost btn-circle btn-sm text-gray-700 hover:bg-gray-200"
+  <div>
+    <!-- Cabecera de la tarjeta: Código de Ruta y Botón de 3 Puntos -->
+    <div class="flex justify-between items-center mb-2">
+      <span
+        class="bg-[#0e2245] text-white px-4 py-1 rounded-full text-sm font-bold italic shadow-sm"
       >
-        <span class="icon-[lucide--ellipsis] text-xl"></span>
-      </button>
+        Ruta {{ route().code }}
+      </span>
 
-      <ul
-        tabindex="0"
-        class="dropdown-content menu z-30 p-2 shadow-lg bg-white rounded-2xl w-52 border border-gray-100 text-sm mt-1"
-      >
-        <!-- 1. Ver en el mapa -->
-        <li>
-          <button
-            type="button"
-            (click)="onViewOnMap($event)"
-            class="flex items-center gap-3 py-2.5 text-gray-800 hover:bg-gray-50 active:bg-gray-100"
-          >
-            <span class="icon-[lucide--map] text-lg text-current"></span>
-            <span>Ver en el mapa</span>
-          </button>
-        </li>
+      <!-- Menú desplegable DaisyUI de 3 Puntos -->
+      <div class="dropdown dropdown-end pointer-events-auto">
+        <button
+          type="button"
+          tabindex="0"
+          [attr.aria-label]="'Más opciones para la ruta ' + route().code"
+          class="btn btn-ghost btn-circle btn-sm text-gray-700 hover:bg-gray-200"
+        >
+          <span class="icon-[lucide--ellipsis] text-xl"></span>
+        </button>
 
-        <!-- 2. Pagar con QR -->
-        <li>
-          <button
-            type="button"
-            (click)="onPayClick($event)"
-            class="flex items-center gap-3 py-2.5 text-gray-800 hover:bg-gray-50 active:bg-gray-100"
-          >
-            <span class="icon-[lucide--qr-code] text-lg text-current"></span>
-            <span>Pagar con QR</span>
-          </button>
-        </li>
-
-        <!-- 3 o 4. Guardar / Eliminar de guardadas según estado -->
-        @if (route().isSaved) {
+        <ul
+          tabindex="0"
+          class="dropdown-content menu z-30 p-2 shadow-lg bg-white rounded-2xl w-52 border border-gray-100 text-sm mt-1"
+        >
+          <!-- 1. Ver en el mapa -->
           <li>
             <button
               type="button"
-              (click)="onToggleSave($event)"
+              (click)="onViewOnMap($event)"
               class="flex items-center gap-3 py-2.5 text-gray-800 hover:bg-gray-50 active:bg-gray-100"
             >
-              <span class="icon-[lucide--trash-2] text-lg text-current"></span>
-              <span>Eliminar de guardadas</span>
+              <span class="icon-[lucide--map] text-lg text-current"></span>
+              <span>Ver en el mapa</span>
             </button>
           </li>
-        } @else {
+
+          <!-- 2. Pagar con QR -->
           <li>
             <button
               type="button"
-              (click)="onToggleSave($event)"
+              (click)="onPayClick($event)"
               class="flex items-center gap-3 py-2.5 text-gray-800 hover:bg-gray-50 active:bg-gray-100"
             >
-              <span class="icon-[lucide--bus] text-lg text-current"></span>
-              <span>Guardar Ruta</span>
+              <span class="icon-[lucide--qr-code] text-lg text-current"></span>
+              <span>Pagar con QR</span>
             </button>
           </li>
-        }
-      </ul>
+
+          <!-- 3 o 4. Guardar / Eliminar de guardadas según estado -->
+          @if (route().isSaved) {
+            <li>
+              <button
+                type="button"
+                (click)="onToggleSave($event)"
+                class="flex items-center gap-3 py-2.5 text-gray-800 hover:bg-gray-50 active:bg-gray-100"
+              >
+                <span class="icon-[lucide--trash-2] text-lg text-current"></span>
+                <span>Eliminar de guardadas</span>
+              </button>
+            </li>
+          } @else {
+            <li>
+              <button
+                type="button"
+                (click)="onToggleSave($event)"
+                class="flex items-center gap-3 py-2.5 text-gray-800 hover:bg-gray-50 active:bg-gray-100"
+              >
+                <span class="icon-[lucide--bus] text-lg text-current"></span>
+                <span>Guardar Ruta</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
     </div>
-  </div>
 
-  <!-- Descripción del recorrido -->
-  <p class="font-bold italic text-[13px] text-black pr-4 leading-relaxed select-none mb-3">
-    {{ route().name }}
-  </p>
-
-  <!-- Tarifa regular fija -->
-  <hr class="my-3 border-gray-300" />
-  <div class="mt-1">
-    <p class="text-[12px] text-gray-400 italic mb-0.5">Tarifa regular</p>
-    <p class="font-bold text-lg text-black leading-none">
-      {{ route().fare | currency: 'USD' : 'symbol' : '1.2-2' }}
+    <!-- Descripción del recorrido -->
+    <p class="font-bold italic text-[13px] text-black pr-4 leading-relaxed select-none mb-3">
+      {{ route().name }}
     </p>
-    @if (route().specialFare !== null) {
-      <p class="text-[12px] text-gray-500 mt-1">
-        Tarifa especial: {{ route().specialFare | currency: 'USD' : 'symbol' : '1.2-2' }}
+
+    <!-- Tarifa regular fija -->
+    <hr class="my-3 border-gray-300" />
+    <div class="mt-1">
+      <p class="text-[12px] text-gray-400 italic mb-0.5">Tarifa regular</p>
+      <p class="font-bold text-lg text-black leading-none">
+        {{ route().fare | currency: 'USD' : 'symbol' : '1.2-2' }}
       </p>
-    }
+      @if (route().specialFare !== null) {
+        <p class="text-[12px] text-gray-500 mt-1">
+          Tarifa especial: {{ route().specialFare | currency: 'USD' : 'symbol' : '1.2-2' }}
+        </p>
+      }
+    </div>
   </div>
 </article>

@@ -1,49 +1,77 @@
-<main class="min-h-screen bg-white pb-10">
-  <header class="flex items-center gap-3 border-b border-routesv-gray-100 bg-white px-5 py-4 shadow-sm">
+<section class="min-h-screen bg-white pb-10" aria-labelledby="terms-title">
+  <header
+    class="flex items-center gap-3 border-b border-routesv-gray-100 bg-white px-5 py-4 shadow-sm"
+  >
     <a
-      routerLink="/profile"
-      aria-label="Volver al perfil"
+      [routerLink]="backRoute"
+      [attr.aria-label]="backLabel"
       class="flex h-10 w-10 items-center justify-center rounded-full text-routesv-blue-800 hover:bg-routesv-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-routesv-blue-800"
     >
       <span class="icon-[lucide--arrow-left] text-xl" aria-hidden="true"></span>
     </a>
-    <h1 class="text-xl font-bold text-routesv-gray-900">Términos y condiciones</h1>
+    <h1
+      #pageTitle
+      id="terms-title"
+      tabindex="-1"
+      class="text-xl font-bold text-routesv-gray-900 outline-none"
+    >
+      Términos y condiciones
+    </h1>
   </header>
 
   <div class="mx-auto max-w-md space-y-5 px-5 pt-6">
-
     <section class="space-y-2">
       <h2 class="text-lg font-semibold text-routesv-gray-900">1. Aceptación de los términos</h2>
       <p class="text-sm leading-relaxed text-routesv-gray-800">
-        Al descargar, instalar o utilizar RouteSV, el usuario acepta los presentes Términos y Condiciones. Si no está de acuerdo con alguna disposición, deberá dejar de utilizar la aplicación. 
+        Al descargar, instalar o utilizar RouteSV, el usuario acepta los presentes Términos y
+        Condiciones. Si no está de acuerdo con alguna disposición, deberá dejar de utilizar la
+        aplicación.
       </p>
     </section>
 
     <section class="space-y-2">
-      <h2 class="text-lg font-semibold text-routesv-gray-900">2. Uso de la ubicación y privacidad de datos</h2>
+      <h2 class="text-lg font-semibold text-routesv-gray-900">
+        2. Uso de la ubicación y privacidad de datos
+      </h2>
       <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-routesv-gray-800">
         <li>
-          <strong>Geolocalización:</strong> El usuario autoriza a RouteSV a recopilar y procesar los datos de geolocalización en tiempo real de su dispositivo móvil.
-         </li>
+          <strong>Geolocalización:</strong> El usuario autoriza a RouteSV a recopilar y procesar los
+          datos de geolocalización en tiempo real de su dispositivo móvil.
+        </li>
         <li>
-          <strong>Uso de los datos:</strong> El usuario comprende y acepta que ciertos datos de ubicación y metadatos de trayectos podrán ser utilizados de forma agregada o pública dentro de la plataforma con el único fin de optimizar el cálculo de rutas, mostrar unidades cercanas y mejorar el servicio general de transporte.
+          <strong>Uso de los datos:</strong> El usuario comprende y acepta que ciertos datos de
+          ubicación y metadatos de trayectos podrán ser utilizados de forma agregada o pública
+          dentro de la plataforma con el único fin de optimizar el cálculo de rutas, mostrar
+          unidades cercanas y mejorar el servicio general de transporte.
         </li>
       </ul>
     </section>
 
     <section class="space-y-2">
-      <h2 class="text-lg font-semibold text-routesv-gray-900">3. Disponibilidad y limitación de responsabilidad</h2>
+      <h2 class="text-lg font-semibold text-routesv-gray-900">
+        3. Disponibilidad y limitación de responsabilidad
+      </h2>
       <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-routesv-gray-800">
         <li>
-          <strong>Disponibilidad:</strong> RouteSV funciona como una herramienta de consulta y facilitación digital. La empresa no garantiza la disponibilidad ininterrumpida de la plataforma ni se hace responsable por fallas técnicas derivadas de interrupciones en la red de internet o del suministro eléctrico del usuario.
+          <strong>Disponibilidad:</strong> RouteSV funciona como una herramienta de consulta y
+          facilitación digital. La empresa no garantiza la disponibilidad ininterrumpida de la
+          plataforma ni se hace responsable por fallas técnicas derivadas de interrupciones en la
+          red de internet o del suministro eléctrico del usuario.
         </li>
         <li>
-          <strong>Información de rutas y tarifas:</strong> Los horarios, estimaciones de llegada y recorridos de las unidades se basan en reportes oficiales y estimaciones técnicas, por lo que RouteSV no asume responsabilidad civil o penal por retrasos, desvíos de ruta, cambios en las tarifas impuestas por los operadores o incidentes ocurridos dentro de las unidades de transporte público.
+          <strong>Información de rutas y tarifas:</strong> Los horarios, estimaciones de llegada y
+          recorridos de las unidades se basan en reportes oficiales y estimaciones técnicas, por lo
+          que RouteSV no asume responsabilidad civil o penal por retrasos, desvíos de ruta, cambios
+          en las tarifas impuestas por los operadores o incidentes ocurridos dentro de las unidades
+          de transporte público.
         </li>
         <li>
-          <strong>Operación del transporte:</strong> RouteSV no tiene control directo sobre los conductores, concesionarias o el estado mecánico de los autobuses y microbuses, por lo que queda liberada de cualquier responsabilidad ante daños, pérdidas o inconvenientes suscitados durante el viaje físico.
+          <strong>Operación del transporte:</strong> RouteSV no tiene control directo sobre los
+          conductores, concesionarias o el estado mecánico de los autobuses y microbuses, por lo que
+          queda liberada de cualquier responsabilidad ante daños, pérdidas o inconvenientes
+          suscitados durante el viaje físico.
         </li>
       </ul>
     </section>
   </div>
-</main>
+</section>

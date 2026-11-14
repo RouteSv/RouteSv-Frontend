@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { BottomNavComponent } from './layout/bottom-nav/bottom-nav.component';
@@ -12,6 +12,7 @@ import { BottomNavComponent } from './layout/bottom-nav/bottom-nav.component';
 })
 export class App {
   private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
   readonly title = signal('RouteSv');
 
   private readonly currentUrl = toSignal(
@@ -32,11 +33,34 @@ export class App {
     return url.startsWith('/auth');
   });
 
+  readonly hideBottomNav = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(() => this.activeRouteHidesBottomNav()),
+    ),
+    { initialValue: this.activeRouteHidesBottomNav() },
+  );
+
   readonly showBottomNav = computed(() => {
     const url = this.currentUrl();
-    if (url.startsWith('/payment') || url.startsWith('/pagar') || url.startsWith('/auth')) {
+    if (
+      this.hideBottomNav() ||
+      url.startsWith('/payment') ||
+      url.startsWith('/pagar') ||
+      url.startsWith('/auth')
+    ) {
       return false;
     }
     return true;
   });
+
+  private activeRouteHidesBottomNav(): boolean {
+    let route = this.activatedRoute.snapshot.root;
+
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+
+    return route.data['hideBottomNav'] === true;
+  }
 }

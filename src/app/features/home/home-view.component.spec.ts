@@ -67,7 +67,29 @@ describe('HomeViewComponent', () => {
     component.onSearchChange('88-A');
     component.goToMap();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/map'], { queryParams: { q: '88-A' } });
+    expect(router.navigate).toHaveBeenCalledWith(['/map'], {
+      queryParams: {
+        q: '88-A',
+        mode: 'search',
+        panel: 'collapsed',
+        focus: 'search',
+      },
+    });
+  });
+
+  it('abre el mapa expandido aunque la búsqueda esté vacía', () => {
+    const component = TestBed.createComponent(HomeViewComponent).componentInstance;
+
+    component.goToMap();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/map'], {
+      queryParams: {
+        q: null,
+        mode: 'search',
+        panel: 'collapsed',
+        focus: 'search',
+      },
+    });
   });
 
   it('carga el detalle antes de navegar al mapa desde una tarjeta', () => {

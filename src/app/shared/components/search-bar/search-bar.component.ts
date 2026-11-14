@@ -9,6 +9,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 export class SearchBarComponent {
   readonly placeholder = input<string>('¿A donde vamos a ir hoy?');
   readonly showSuggestions = input<boolean>(true);
+  readonly openMapOnFocus = input<boolean>(false);
 
   readonly selectDestination = output<string>();
   readonly openMap = output<void>();
@@ -25,6 +26,14 @@ export class SearchBarComponent {
 
   onBlur(): void {
     setTimeout(() => this.searchActive.set(false), 200);
+  }
+
+  onFocus(): void {
+    this.searchActive.set(true);
+
+    if (this.openMapOnFocus()) {
+      this.openMap.emit();
+    }
   }
 
   onSelect(destination: string): void {

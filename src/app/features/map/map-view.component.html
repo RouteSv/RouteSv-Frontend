@@ -1,7 +1,7 @@
-<div class="relative w-full h-full overflow-hidden bg-gray-200">
+<div class="relative w-full h-[calc(100dvh-85px)] overflow-hidden bg-gray-200">
   <div id="map" class="w-full h-full z-0" aria-label="Mapa de rutas de RouteSv"></div>
 
-  <div class="absolute top-6 left-0 right-0 px-4 z-10">
+  <div class="absolute top-6 left-0 right-0 px-4 z-30">
     <div class="relative">
       <span
         class="icon-[lucide--search] absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg z-20"
@@ -9,6 +9,7 @@
       ></span>
       <input
         type="search"
+        #mapSearch
         [formControl]="searchControl"
         (input)="onSearchInput()"
         placeholder="Busca una ruta por número o nombre"
@@ -18,7 +19,7 @@
 
       @if (searchResults().length > 0) {
         <div
-          class="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
+          class="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden z-40"
         >
           @for (route of searchResults(); track route.id) {
             <button
@@ -36,7 +37,7 @@
         </div>
       } @else if (searchQuery().trim() && !errorMessage()) {
         <p
-          class="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-lg border border-gray-100 p-4 text-sm text-gray-600"
+          class="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-lg border border-gray-100 p-4 text-sm text-gray-600 z-40"
         >
           No encontramos una ruta con esa búsqueda.
         </p>
@@ -74,47 +75,43 @@
   </div>
 
   <div
+    #mapSheet
+    [style.transform]="'translateY(' + panelDragOffset() + 'px)'"
     [class]="
       isSheetExpanded()
-        ? 'absolute bottom-0 left-0 right-0 max-h-[75vh] overflow-hidden transition-[max-height] duration-300 bg-white rounded-t-3xl shadow-[0_-4px_10px_rgba(0,0,0,0.1)] z-10 pb-24 pt-2'
-        : 'absolute bottom-0 left-0 right-0 max-h-[38vh] overflow-hidden transition-[max-height] duration-300 bg-white rounded-t-3xl shadow-[0_-4px_10px_rgba(0,0,0,0.1)] z-10 pb-24 pt-2'
+        ? 'absolute bottom-0 left-0 right-0 h-[88%] overflow-hidden flex flex-col transition-[height] duration-300 bg-white rounded-t-3xl shadow-[0_-4px_10px_rgba(0,0,0,0.1)] z-10 pt-2'
+        : 'absolute bottom-0 left-0 right-0 h-[30%] overflow-hidden flex flex-col transition-[height] duration-300 bg-white rounded-t-3xl shadow-[0_-4px_10px_rgba(0,0,0,0.1)] z-10 pt-2'
     "
+    [class.transition-none]="isPanelDragging()"
+    (transitionend)="onPanelTransitionEnd($event)"
   >
     <button
       type="button"
-      class="w-full flex flex-col items-center mb-3 py-1 text-gray-500 hover:text-primary"
+      class="w-full flex items-center justify-center mb-3 py-3 touch-none select-none text-gray-500 hover:text-primary"
       (click)="toggleSheet()"
       (pointerdown)="onPanelPointerDown($event)"
       (pointermove)="onPanelPointerMove($event)"
       (pointerup)="onPanelPointerUp($event)"
       (pointercancel)="onPanelPointerUp($event)"
       [attr.aria-expanded]="isSheetExpanded()"
+      aria-label="Desliza para abrir o cerrar el panel de rutas"
       aria-controls="map-sheet-content"
     >
       <span class="w-12 h-1.5 bg-gray-300 rounded-full" aria-hidden="true"></span>
-      <span class="sr-only">{{ isSheetExpanded() ? 'Contraer panel' : 'Expandir panel' }}</span>
-      <span
-        [class]="
-          isSheetExpanded()
-            ? 'icon-[lucide--chevron-down] text-lg mt-1'
-            : 'icon-[lucide--chevron-up] text-lg mt-1'
-        "
-        aria-hidden="true"
-      ></span>
     </button>
 
-    <div id="map-sheet-content" class="px-5 max-h-[65vh] overflow-y-auto flex flex-col gap-3 pb-4">
+    <div
+      id="map-sheet-content"
+      class="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-5 flex flex-col gap-3 pb-4"
+    >
       @if (selectedRoute()) {
-        <div class="rounded-2xl border-2 border-primary/30 bg-primary/5 p-2">
-          <p class="px-2 pb-2 text-xs font-bold uppercase tracking-wide text-primary">
-            Ruta seleccionada
-          </p>
-          <app-route-card
-            [route]="selectedRoute()!"
-            (pay)="onPayRoute($event)"
-            (viewOnMap)="selectSearchResult($event)"
-          />
-        </div>
+        <app-route-card
+          [route]="selectedRoute()!"
+          variant="map"
+          [selected]="true"
+          (pay)="onPayRoute($event)"
+          (viewOnMap)="selectSearchResult($event)"
+        />
       }
 
       @if (!isAuthenticated()) {
@@ -179,16 +176,59 @@
         </div>
       }
 
-      @for (route of visibleNearbyRoutes(); track route.id) {
-        <app-route-card
-          [route]="route"
-          (pay)="onPayRoute($event)"
-          (viewOnMap)="selectSearchResult($event)"
-        />
-      } @empty {
-        @if (hasLocation() && !isLoadingRoute() && !locationMessage() && !selectedRoute()) {
-          <p class="text-center text-sm text-gray-500 py-3">No hay rutas cercanas para mostrar.</p>
-        }
+      @if (visibleNearbyRoutes().length > 0) {
+        <section class="flex flex-col gap-3" aria-labelledby="nearby-routes-heading">
+          <h2
+            id="nearby-routes-heading"
+            class="px-1 text-xs font-bold uppercase tracking-wide text-gray-500"
+          >
+            Cerca de ti
+          </h2>
+          @for (route of visibleNearbyRoutes(); track route.id) {
+            <app-route-card
+              [route]="route"
+              variant="map"
+              [selected]="selectedRoute()?.id === route.id"
+              (pay)="onPayRoute($event)"
+              (viewOnMap)="selectSearchResult($event)"
+            />
+          }
+        </section>
+      } @else if (hasLocation() && !isLoadingRoute() && !locationMessage() && !selectedRoute()) {
+        <p class="text-center text-sm text-gray-500 py-3">No hay rutas cercanas para mostrar.</p>
+      }
+
+      @if (exploreRoutes().length > 0) {
+        <section class="flex flex-col gap-3" aria-labelledby="all-routes-heading">
+          <h2
+            id="all-routes-heading"
+            class="px-1 text-xs font-bold uppercase tracking-wide text-gray-500"
+          >
+            Explorar todas las rutas
+          </h2>
+          @for (route of visibleExploreRoutes(); track route.id) {
+            <app-route-card
+              [route]="route"
+              variant="map"
+              [selected]="selectedRoute()?.id === route.id"
+              (pay)="onPayRoute($event)"
+              (viewOnMap)="selectSearchResult($event)"
+            />
+          }
+          @if (hasMoreExploreRoutes()) {
+            <button
+              type="button"
+              class="self-center rounded-full px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              (click)="showMoreRoutes()"
+            >
+              Ver más rutas
+            </button>
+          }
+        </section>
+      } @else if (allRoutes().length > 0 && !selectedRoute() && !isLoadingRoute()) {
+        <p class="text-center text-sm text-gray-500 py-3">No hay más rutas para explorar.</p>
+      } @else if (allRoutes().length === 0 && !isLoadingRoute() && !errorMessage()) {
+        <p class="text-center text-sm text-gray-500 py-3">No hay rutas disponibles para mostrar.</p>
       }
     </div>
   </div>

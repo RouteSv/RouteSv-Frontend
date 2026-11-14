@@ -9,6 +9,8 @@ import { RouteSummary } from '../../../core/models/route.model';
 })
 export class RouteCardComponent {
   readonly route = input.required<RouteSummary>();
+  readonly variant = input<'default' | 'map'>('default');
+  readonly selected = input(false);
 
   readonly pay = output<RouteSummary>();
   readonly viewOnMap = output<RouteSummary>();

@@ -36,6 +36,10 @@ const detail: RouteDetail = {
   source: 'Cartorux',
 };
 
+const queryParamMap = {
+  get: vi.fn<(key: string) => string | null>(() => null),
+};
+
 describe('MapViewComponent', () => {
   const router = { navigate: vi.fn() };
   const authService = {
@@ -54,18 +58,28 @@ describe('MapViewComponent', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    queryParamMap.get.mockImplementation(() => null);
+    busRouteService.routes.set([route]);
+    busRouteService.selectedRoute.set(null);
+    busRouteService.selectedRouteDetail.set(null);
+    busRouteService.getRouteDetail.mockReturnValue(of(detail));
     TestBed.configureTestingModule({
       imports: [MapViewComponent],
       providers: [
         { provide: Router, useValue: router },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { queryParamMap: { get: () => null } } },
+          useValue: { snapshot: { queryParamMap } },
         },
         { provide: AuthService, useValue: authService },
         { provide: BusRouteService, useValue: busRouteService },
       ],
     });
+  });
+
+  afterEach(() => {
+    document.getElementById('map')?.remove();
+    authService.isAuthenticated.set(true);
   });
 
   it('expande y contrae el panel inferior', () => {
@@ -85,6 +99,35 @@ describe('MapViewComponent', () => {
 
     expect(busRouteService.selectRoute).toHaveBeenCalledWith(route);
     expect(busRouteService.getRouteDetail).toHaveBeenCalledWith(route.id);
+  });
+
+  it('permite seleccionar una ruta desde el listado de exploración', () => {
+    const otherRoute = { ...route, id: 'bus-12', code: '12', priority: false };
+    busRouteService.routes.set([route, otherRoute]);
+    const component = TestBed.createComponent(MapViewComponent).componentInstance;
+
+    component.selectSearchResult(otherRoute);
+
+    expect(busRouteService.selectRoute).toHaveBeenCalledWith(otherRoute);
+    expect(busRouteService.getRouteDetail).toHaveBeenCalledWith(otherRoute.id);
+  });
+
+  it('ordena las rutas explorables por prioridad y permite mostrar más', () => {
+    const routes = Array.from({ length: 8 }, (_, index) => ({
+      ...route,
+      id: `bus-${index}`,
+      code: `${index}`,
+      priority: index === 7,
+    }));
+    busRouteService.routes.set(routes);
+    const component = TestBed.createComponent(MapViewComponent).componentInstance;
+
+    expect(component.visibleExploreRoutes()).toHaveLength(6);
+    expect(component.visibleExploreRoutes()[0].priority).toBe(true);
+
+    component.showMoreRoutes();
+
+    expect(component.visibleExploreRoutes()).toHaveLength(8);
   });
 
   it('permite arrastrar el panel hacia arriba y hacia abajo', () => {
@@ -107,5 +150,98 @@ describe('MapViewComponent', () => {
     component.onPanelPointerMove(pointerEvent(500));
     component.onPanelPointerUp(pointerEvent(500));
     expect(component.isSheetExpanded()).toBe(false);
+  });
+
+  it('entra en modo búsqueda con el panel minimizado y conserva la consulta', () => {
+    queryParamMap.get.mockImplementation((key) => {
+      if (key === 'q') return '88-A';
+      if (key === 'mode') return 'search';
+      if (key === 'panel') return 'collapsed';
+      if (key === 'focus') return 'search';
+      return null;
+    });
+    authService.isAuthenticated.set(false);
+    const mapElement = document.createElement('div');
+    mapElement.id = 'map';
+    mapElement.style.height = '500px';
+    document.body.append(mapElement);
+
+    const component = TestBed.createComponent(MapViewComponent).componentInstance;
+    component.ngAfterViewInit();
+
+    expect(component.isSheetExpanded()).toBe(false);
+    expect(component.searchControl.value).toBe('88-A');
+    expect(busRouteService.getRouteDetail).toHaveBeenCalledWith(route.id);
+  });
+
+  it('no recentra el mapa cuando llega la ubicación automática', () => {
+    authService.isAuthenticated.set(false);
+    const mapElement = document.createElement('div');
+    mapElement.id = 'map';
+    mapElement.style.height = '500px';
+    document.body.append(mapElement);
+
+    const component = TestBed.createComponent(MapViewComponent).componentInstance;
+    component.ngAfterViewInit();
+    const map = (component as unknown as { map: { setView: ReturnType<typeof vi.fn> } }).map;
+    const setView = vi.spyOn(map, 'setView');
+
+    (
+      component as unknown as {
+        showUserLocation: (location: { lat: number; lng: number }) => void;
+      }
+    ).showUserLocation({ lat: 13.49, lng: -88.18 });
+
+    expect(setView).not.toHaveBeenCalled();
+  });
+
+  it('inicializa el contenedor Leaflet y crea las capas necesarias del mapa', () => {
+    authService.isAuthenticated.set(false);
+    const mapElement = document.createElement('div');
+    mapElement.id = 'map';
+    mapElement.style.height = '500px';
+    document.body.append(mapElement);
+
+    const component = TestBed.createComponent(MapViewComponent).componentInstance;
+    component.ngAfterViewInit();
+
+    expect(mapElement.classList.contains('leaflet-container')).toBe(true);
+    expect(mapElement.querySelector('.leaflet-tile-pane')).not.toBeNull();
+    expect(mapElement.querySelector('.leaflet-overlay-pane')).not.toBeNull();
+  });
+
+  it('dibuja los segmentos de ida y regreso y ajusta la vista a la ruta', () => {
+    authService.isAuthenticated.set(false);
+    const mapElement = document.createElement('div');
+    mapElement.id = 'map';
+    mapElement.style.height = '500px';
+    document.body.append(mapElement);
+
+    const component = TestBed.createComponent(MapViewComponent).componentInstance;
+    component.ngAfterViewInit();
+
+    const paths = mapElement.querySelectorAll('.leaflet-overlay-pane path');
+    expect(paths.length).toBe(4);
+    expect(component.errorMessage()).toBeNull();
+  });
+
+  it('informa cuando el detalle no tiene segmentos dibujables', () => {
+    authService.isAuthenticated.set(false);
+    busRouteService.selectedRoute.set(route);
+    busRouteService.getRouteDetail.mockReturnValueOnce(
+      of({ ...detail, outbound: [], inbound: [] }),
+    );
+    const mapElement = document.createElement('div');
+    mapElement.id = 'map';
+    mapElement.style.height = '500px';
+    document.body.append(mapElement);
+
+    const component = TestBed.createComponent(MapViewComponent).componentInstance;
+    component.ngAfterViewInit();
+
+    expect(component.errorMessage()).toBe('La ruta no contiene un recorrido dibujable.');
+
+    busRouteService.selectedRoute.set(null);
+    busRouteService.getRouteDetail.mockReturnValue(of(detail));
   });
 });
