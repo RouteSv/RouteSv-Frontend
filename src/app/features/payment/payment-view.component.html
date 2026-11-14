@@ -1,6 +1,12 @@
 <div class="min-h-screen bg-black p-6 text-white">
   <header class="mx-auto flex max-w-md items-center gap-3 pt-4">
-    <button type="button" (click)="goBack()" aria-label="Regresar" class="btn btn-circle btn-ghost">
+    <button
+      type="button"
+      (click)="goBack()"
+      [disabled]="busy()"
+      aria-label="Regresar"
+      class="btn btn-circle btn-ghost"
+    >
       <span class="icon-[lucide--arrow-left] text-2xl" aria-hidden="true"></span>
     </button>
     <h1 class="text-lg font-bold">Pagar pasaje</h1>
@@ -12,10 +18,76 @@
         <h2 class="font-bold">Unidad identificada</h2>
         <p>Ruta {{ bus.routeCode }} · Unidad {{ bus.unitNumber }}</p>
         <p>Tarifa indicada en el QR {{ bus.fare | currency: 'USD' }}</p>
-        <button type="button" (click)="scanAnother()" class="btn btn-outline w-full">
+        @if (!checkoutReady() && !approvedOrder() && !ticket()) {
+          <button
+            type="button"
+            (click)="prepareCheckout()"
+            [disabled]="busy()"
+            class="btn btn-warning w-full"
+          >
+            Continuar al pago
+          </button>
+        }
+        @if (checkoutReady() && config()?.mode === 'mock' && !approvedOrder()) {
+          <p>Modo de prueba. Este pago es simulado.</p>
+          <button
+            type="button"
+            (click)="simulatePayment()"
+            [disabled]="busy()"
+            class="btn btn-warning w-full"
+          >
+            Simular pago
+          </button>
+        }
+        <div #paypalContainer [hidden]="!!approvedOrder() || !!ticket()"></div>
+        @if (approvedOrder()) {
+          <button
+            type="button"
+            (click)="confirmAgain()"
+            [disabled]="busy()"
+            class="btn btn-warning w-full"
+          >
+            Consultar la misma orden
+          </button>
+        }
+        @if (busy()) {
+          <p role="status">Procesando…</p>
+        }
+        @if (paymentNotice()) {
+          <p role="status">{{ paymentNotice() }}</p>
+        }
+        @if (paymentError()) {
+          <p role="alert" class="text-red-300">{{ paymentError() }}</p>
+        }
+        <button
+          type="button"
+          (click)="scanAnother()"
+          [disabled]="busy()"
+          class="btn btn-outline w-full"
+        >
           Escanear otra unidad
         </button>
       </section>
+      @if (ticket(); as pass) {
+        <section class="space-y-3 rounded-2xl border border-gray-600 p-5" aria-live="polite">
+          <h2 class="font-bold">Ticket {{ pass.ticketNumber }}</h2>
+          <p>Válido hasta {{ pass.validUntil | date: 'short' }}</p>
+          @if (ticketImage()) {
+            <p>Muestra este QR al conductor.</p>
+            <img
+              [src]="ticketImage()"
+              alt="Código QR del pase de abordaje"
+              width="256"
+              height="256"
+              class="mx-auto"
+            />
+          } @else if (pass.status === 'USED') {
+            <p>Este ticket ya se usó.</p>
+          } @else if (pass.status === 'EXPIRED') {
+            <p>Este ticket venció.</p>
+          }
+        </section>
+      }
     } @else {
       <p>Escanea el código QR que está en el autobús.</p>
       <app-qr-reader (codeRead)="onReadCode($event)" />

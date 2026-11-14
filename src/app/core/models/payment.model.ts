@@ -1,4 +1,10 @@
-export type PaymentStatus = 'pending' | 'completed' | 'failed' | 'cancelled';
+export type PaymentStatus = 'pending' | 'completed' | 'failed';
+
+export interface PaymentConfig {
+  mode: 'mock' | 'sandbox' | 'live';
+  clientId: string | null;
+  currency: 'USD';
+}
 
 export interface BusUnitQRData {
   busId: string;
@@ -17,6 +23,7 @@ export interface PaymentTransaction {
   currency: 'USD';
   status: PaymentStatus;
   createdAt: string;
+  ticket: DigitalTicket | null;
 }
 
 export interface DigitalTicket {
@@ -27,4 +34,6 @@ export interface DigitalTicket {
   amount: number;
   issuedAt: string;
   validUntil: string;
+  status: 'ACTIVE' | 'USED' | 'EXPIRED';
+  qr: string | null;
 }
