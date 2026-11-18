@@ -5,6 +5,7 @@ export interface User {
   email: string;
   name: string;
   fullName?: string; // alias compatible
+  phoneNumber?: string | null;
   role: UserRole;
   createdAt?: string | Date;
 }
@@ -23,6 +24,18 @@ export interface RegisterData {
   name: string;
   email: string;
   password: string;
+}
+
+/** Datos que se pueden editar del perfil (PATCH /auth/me). `null` borra el teléfono. */
+export interface UpdateProfileData {
+  name?: string;
+  phoneNumber?: string | null;
+}
+
+/** Cambio de contraseña (PATCH /auth/me/password). */
+export interface ChangePasswordData {
+  currentPassword: string;
+  newPassword: string;
 }
 
 export interface AuthApiError {

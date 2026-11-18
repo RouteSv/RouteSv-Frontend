@@ -74,3 +74,19 @@ interface NearbyRoute {
 - No mostrar horarios, estado activo u otros campos que la API no devuelve.
 - `priority` puede utilizarse para ordenar o presentar rutas prioritarias.
 - `specialFare` puede ser `null` y debe mostrarse de forma condicional.
+
+## Rutas guardadas
+
+Requieren token.
+
+- `GET /api/me/saved-routes` devuelve las rutas guardadas del usuario (resumen de ruta más `savedAt`).
+- `PUT /api/me/saved-routes/:routeId` guarda una ruta; repetirlo no falla.
+- `DELETE /api/me/saved-routes/:routeId` la quita y responde `204`; repetirlo no falla.
+
+## Perfil
+
+Requieren token.
+
+- `PATCH /api/auth/me` con `{ name?, phoneNumber? }` devuelve el usuario actualizado. `phoneNumber` acepta 8 a 15 dígitos (se ignoran espacios y guiones); `null` lo borra.
+- `PATCH /api/auth/me/password` con `{ currentPassword, newPassword }` responde `204`. Si la contraseña actual está mal responde `400` (no `401`), así que no debe cerrarse la sesión por ese error. La nueva debe tener 8 a 128 caracteres y ser distinta de la actual.
+

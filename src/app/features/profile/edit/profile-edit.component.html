@@ -1,0 +1,97 @@
+<main class="min-h-screen bg-white pb-10">
+  <header
+    class="flex items-center gap-3 border-b border-routesv-gray-100 bg-white px-5 py-4 shadow-sm"
+  >
+    <a
+      routerLink="/profile"
+      aria-label="Volver al perfil"
+      class="flex h-10 w-10 items-center justify-center rounded-full text-routesv-blue-800 hover:bg-routesv-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-routesv-blue-800"
+    >
+      <span class="icon-[lucide--arrow-left] text-xl" aria-hidden="true"></span>
+    </a>
+    <h1 class="text-xl font-bold text-routesv-gray-900">Editar perfil</h1>
+  </header>
+
+  <div class="mx-auto max-w-md px-5 pt-6">
+    @if (errorMessage()) {
+      <div
+        role="alert"
+        class="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+      >
+        <span class="icon-[lucide--circle-alert] mt-0.5 shrink-0 text-lg" aria-hidden="true"></span>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-5" novalidate>
+      <div class="flex flex-col gap-1.5">
+        <label
+          for="profile-name"
+          class="text-xs font-semibold uppercase tracking-wide text-gray-700"
+          >Nombre</label
+        >
+        <input
+          id="profile-name"
+          type="text"
+          formControlName="name"
+          autocomplete="name"
+          [attr.aria-invalid]="!!nameError()"
+          [attr.aria-describedby]="nameError() ? 'profile-name-error' : null"
+          class="w-full rounded-xl border bg-gray-50 px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2"
+          [class]="
+            nameError()
+              ? 'border-red-400 focus:ring-red-200'
+              : 'border-gray-200 focus:border-primary focus:ring-primary/20'
+          "
+        />
+        @if (nameError()) {
+          <p id="profile-name-error" role="alert" class="text-xs text-red-500">{{ nameError() }}</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label
+          for="profile-phone"
+          class="text-xs font-semibold uppercase tracking-wide text-gray-700"
+        >
+          Teléfono (opcional)
+        </label>
+        <input
+          id="profile-phone"
+          type="tel"
+          formControlName="phoneNumber"
+          autocomplete="tel"
+          placeholder="7777-8888"
+          [attr.aria-invalid]="!!phoneError()"
+          [attr.aria-describedby]="phoneError() ? 'profile-phone-error' : 'profile-phone-hint'"
+          class="w-full rounded-xl border bg-gray-50 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
+          [class]="
+            phoneError()
+              ? 'border-red-400 focus:ring-red-200'
+              : 'border-gray-200 focus:border-primary focus:ring-primary/20'
+          "
+        />
+        @if (phoneError()) {
+          <p id="profile-phone-error" role="alert" class="text-xs text-red-500">
+            {{ phoneError() }}
+          </p>
+        } @else {
+          <p id="profile-phone-hint" class="text-xs text-gray-500">Déjalo vacío para quitarlo.</p>
+        }
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="isSaving()"
+        class="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3.5 font-bold text-white shadow-md transition-all hover:bg-primary/90 focus:outline-none focus:ring-4 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        @if (isSaving()) {
+          <span class="icon-[lucide--loader-circle] animate-spin text-lg" aria-hidden="true"></span>
+          <span>Guardando...</span>
+        } @else {
+          <span>Guardar cambios</span>
+        }
+      </button>
+    </form>
+  </div>
+</main>

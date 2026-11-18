@@ -26,6 +26,7 @@ export class RoutesViewComponent implements OnInit {
   readonly errorMessage = this.busRouteService.errorMessage;
   readonly openingRouteId = signal<string | null>(null);
   readonly routeErrorMessage = signal<string | null>(null);
+  readonly saveErrorMessage = this.busRouteService.saveErrorMessage;
 
   ngOnInit(): void {
     if (this.allRoutes().length === 0) {
