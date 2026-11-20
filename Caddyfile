@@ -1,0 +1,8 @@
+# Sirve la app en el puerto que da Railway (PORT), o 8080 si no hay.
+:{$PORT:8080} {
+	root * /srv
+	encode gzip
+	# Rutas de Angular (/profile, /routes, ...): si no es un archivo, devuelve index.html
+	try_files {path} /index.html
+	file_server
+}
