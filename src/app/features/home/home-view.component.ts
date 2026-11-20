@@ -21,6 +21,7 @@ export class HomeViewComponent implements OnInit {
   readonly recentRoutes = this.busRouteService.recentRoutes;
   readonly searchQuery = signal('');
   readonly routeErrorMessage = signal<string | null>(null);
+  readonly saveErrorMessage = this.busRouteService.saveErrorMessage;
 
   ngOnInit(): void {
     if (this.recentRoutes().length === 0) {

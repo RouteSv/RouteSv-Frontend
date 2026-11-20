@@ -19,7 +19,14 @@ describe('ProfileViewComponent settings navigation', () => {
     await TestBed.configureTestingModule({
       imports: [ProfileViewComponent],
       providers: [
-        { provide: AuthService, useValue: { currentUser: () => user, logout: () => undefined } },
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: () => user,
+            logout: () => undefined,
+            updateCurrentUser: () => undefined,
+          },
+        },
         { provide: ProfileService, useValue: { getMe: () => of(user) } },
         provideRouter([]),
       ],
@@ -32,5 +39,13 @@ describe('ProfileViewComponent settings navigation', () => {
 
     expect(fixture.nativeElement.querySelector('a[href="/profile/help"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('a[href="/profile/terms"]')).not.toBeNull();
+  });
+
+  it('enlaza a editar perfil y a cambiar contraseña', () => {
+    const fixture = TestBed.createComponent(ProfileViewComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('a[href="/profile/edit"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/profile/password"]')).not.toBeNull();
   });
 });

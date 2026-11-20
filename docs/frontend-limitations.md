@@ -2,13 +2,11 @@
 
 ## Rutas guardadas
 
-El backend actual no expone endpoints para guardar o listar rutas guardadas por usuario. Por tanto, esta funcionalidad es local y no debe presentarse como sincronizada con la cuenta.
+Las rutas guardadas se sincronizan con la cuenta mediante `GET /api/me/saved-routes`, `PUT /api/me/saved-routes/:routeId` y `DELETE /api/me/saved-routes/:routeId`. Ya no se usa `localStorage` para esto.
 
-La implementación prevista es persistir la selección en `localStorage`, con una clave claramente identificada para RouteSv. Si se utiliza únicamente una signal en memoria, las selecciones desaparecerán al recargar.
+Cuando un invitado intente guardar una ruta, debe solicitarse autenticación. El frontend redirige al login con `/routes` como destino de retorno.
 
-Cuando un invitado intente guardar una ruta, debe solicitarse autenticación.
-
-Actualmente el frontend redirige al login con `/routes` como destino de retorno. El estado local de guardado todavía no está sincronizado con backend.
+Al guardar o quitar, la interfaz cambia al instante; si el backend falla, el cambio se revierte y se muestra un aviso. Al iniciar o cerrar sesión se vuelve a cargar la lista con las rutas guardadas del usuario actual.
 
 ## Sugerencias
 
@@ -30,6 +28,6 @@ La ubicación no se solicita a invitados ni durante el arranque, login o registr
 
 ## Backend fuera de alcance
 
-Estas limitaciones no se resuelven modificando backend en el alcance actual. Si el producto necesita sincronización de rutas guardadas, paradas, aceptación persistida de políticas o restricciones de autorización en rutas cercanas, se debe abrir una tarea backend separada.
+Estas limitaciones no se resuelven modificando backend en el alcance actual. Si el producto necesita paradas, aceptación persistida de políticas o restricciones de autorización en rutas cercanas, se debe abrir una tarea backend separada.
 
 La búsqueda de destinos tampoco está implementada porque el backend actual no expone un endpoint ni un modelo de destinos. La barra de Home dirige al mapa, donde la búsqueda efectiva continúa limitada a rutas.

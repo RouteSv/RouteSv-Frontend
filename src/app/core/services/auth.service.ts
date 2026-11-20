@@ -52,6 +52,18 @@ export class AuthService {
     }
   }
 
+  /** Reemplaza los datos del usuario en sesión (por ejemplo, después de editar el perfil). */
+  updateCurrentUser(user: User): void {
+    const normalizedUser: User = { ...user, fullName: user.name ?? user.fullName };
+    this._currentUser.set(normalizedUser);
+
+    try {
+      localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(normalizedUser));
+    } catch {
+      // Manejo de fallo si localStorage no está disponible
+    }
+  }
+
   logout(): void {
     this._currentUser.set(null);
     this._accessToken.set(null);

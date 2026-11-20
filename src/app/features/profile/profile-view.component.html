@@ -43,16 +43,16 @@
 
       <h2 class="mt-2 text-2xl font-bold text-routesv-gray-900">{{ name() }}</h2>
       <p class="text-sm text-routesv-gray-800">{{ email() }}</p>
+      @if (phoneNumber()) {
+        <p class="text-sm text-routesv-gray-800">{{ phoneNumber() }}</p>
+      }
 
-      <!-- Pendiente: requiere PATCH /auth/me en el backend -->
-      <button
-        type="button"
-        disabled
-        title="Disponible próximamente"
-        class="mt-4 w-full cursor-not-allowed rounded-lg border-2 border-routesv-blue-800 py-1.5 text-xs font-medium uppercase text-routesv-blue-800 opacity-60"
+      <a
+        routerLink="/profile/edit"
+        class="mt-4 block w-full rounded-lg border-2 border-routesv-blue-800 py-1.5 text-xs font-medium uppercase text-routesv-blue-800 transition-colors hover:bg-routesv-blue-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-routesv-blue-800"
       >
         Editar perfil
-      </button>
+      </a>
     </section>
 
     <!-- CONFIGURACIONES -->

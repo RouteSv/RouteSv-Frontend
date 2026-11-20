@@ -26,12 +26,18 @@
 - `/terms` es público para consultar los términos desde el registro; `/profile/terms` continúa protegido.
 - El registro requiere aceptación explícita de los términos en la interfaz; el backend todavía no persiste esa aceptación.
 
+### Perfil
+
+- Editar nombre y teléfono en `/profile/edit` mediante `PATCH /api/auth/me`; la sesión guardada se actualiza con la respuesta.
+- Cambiar contraseña en `/profile/password` mediante `PATCH /api/auth/me/password` (pide la contraseña actual; el backend responde `400` si está mal y `204` si se cambió).
+- El perfil muestra el teléfono cuando existe.
+
 ### Rutas
 
 - Modelos separados para resumen, detalle y proximidad.
 - Integración con `/api/routes`, `/api/routes/:id` y `/api/routes/nearby`.
 - `outbound` e `inbound` se conservan como segmentos.
-- Rutas guardadas persistidas localmente en `localStorage`.
+- Rutas guardadas sincronizadas con la cuenta (`/api/me/saved-routes`).
 - Estados de carga, error y reintento.
 
 ### Mapa
@@ -63,7 +69,6 @@
 - Mejorar el diseño visual del login/register según Figma.
 - Crear el contenido navegable de la política de privacidad y enlazarlo desde el registro.
 - Revisar el contenido legal de términos y definir versionado/persistencia de aceptación con backend.
-- Añadir persistencia backend para rutas guardadas si dejan de ser una simulación local.
 - Añadir paradas y nombres de paradas si el backend los incorpora.
 - Implementar búsqueda real de destinos cuando exista un endpoint compatible.
 - Validar visualmente en móvil el encuadre de rutas, la prioridad frente a ubicación y el gesto de arrastre del panel.
@@ -73,7 +78,8 @@
 ## Pruebas unitarias añadidas
 
 - `AuthService`: login, registro y logout.
-- `BusRouteService`: carga, errores, detalle, proximidad y guardado local.
+- `BusRouteService`: carga, errores, detalle, proximidad y rutas guardadas en la cuenta (guardar, quitar, revertir si falla).
+- `ProfileEditComponent` y `ChangePasswordComponent`: envío, validaciones y errores del backend.
 - `HomeViewComponent`: búsqueda, navegación al mapa y errores de detalle.
 - `MapViewComponent`: inicialización de Leaflet, capas base y de rutas, dibujo de ida/regreso,
   rutas sin geometría, panel, selección de búsqueda y arrastre.

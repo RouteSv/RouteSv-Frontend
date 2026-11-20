@@ -72,6 +72,15 @@ Abre tu navegador en [http://localhost:4200](http://localhost:4200). La aplicaci
 
 ---
 
+## 🚢 Despliegue (Railway)
+
+El repo incluye `Dockerfile`, `Caddyfile` y `.dockerignore`. El `Dockerfile` compila la app con `pnpm build` y la sirve con Caddy en el puerto que asigna Railway (`PORT`, o `8080` si no existe).
+
+- Las rutas de Angular (`/profile`, `/routes`, ...) devuelven `index.html`, así que recargar cualquier pantalla funciona.
+- La app compilada usa `src/environments/environment.ts`, cuyo `apiUrl` apunta al backend en Railway.
+- La URL pública del frontend debe agregarse a `FRONTEND_URL` del backend (separada por comas) para que el navegador permita las peticiones (CORS).
+- Para probar la imagen localmente: `docker build -t routesv-frontend .` y `docker run -p 8080:8080 routesv-frontend`.
+
 ## 📁 Estructura del Proyecto
 
 El proyecto sigue una arquitectura modular y escalable recomendada para Angular moderno:

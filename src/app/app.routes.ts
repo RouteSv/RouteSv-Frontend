@@ -59,6 +59,20 @@ export const routes: Routes = [
       import('./features/profile/profile-view.component').then((m) => m.ProfileViewComponent),
   },
   {
+    path: 'profile/edit',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/profile/edit/profile-edit.component').then((m) => m.ProfileEditComponent),
+  },
+  {
+    path: 'profile/password',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/profile/password/change-password.component').then(
+        (m) => m.ChangePasswordComponent,
+      ),
+  },
+  {
     path: 'profile/help',
     canActivate: [authGuard],
     loadComponent: () =>
