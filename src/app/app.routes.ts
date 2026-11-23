@@ -73,6 +73,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'profile/payment-methods',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/profile/payment-methods/payment-methods.component').then(
+        (m) => m.PaymentMethodsComponent,
+      ),
+  },
+  {
     path: 'profile/help',
     canActivate: [authGuard],
     loadComponent: () =>

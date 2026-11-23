@@ -1,5 +1,8 @@
 export type PaymentStatus = 'pending' | 'completed' | 'failed';
 
+/** Cómo se cobró: DEMO es el pago simulado (modo mock). */
+export type PaymentMethod = 'DEMO' | 'PAYPAL_SANDBOX' | 'PAYPAL';
+
 export interface PaymentConfig {
   mode: 'mock' | 'sandbox' | 'live';
   clientId: string | null;
@@ -22,7 +25,9 @@ export interface PaymentTransaction {
   amount: number;
   currency: 'USD';
   status: PaymentStatus;
+  method?: PaymentMethod;
   createdAt: string;
+  capturedAt?: string | null;
   ticket: DigitalTicket | null;
 }
 

@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { loadScript, type PayPalButtonsComponent } from '@paypal/paypal-js';
 import { toDataURL } from 'qrcode';
 import { firstValueFrom } from 'rxjs';
@@ -11,7 +11,7 @@ import { QrReaderComponent } from '../../shared/components/qr-reader/qr-reader.c
 
 @Component({
   selector: 'app-payment-view',
-  imports: [CurrencyPipe, DatePipe, QrReaderComponent],
+  imports: [CurrencyPipe, DatePipe, QrReaderComponent, RouterLink],
   templateUrl: './payment-view.component.html',
 })
 export class PaymentViewComponent {

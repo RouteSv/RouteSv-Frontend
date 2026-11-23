@@ -16,6 +16,11 @@ export class PaymentService {
     return this.http.get<PaymentConfig>(`${this.apiUrl}/config`);
   }
 
+  /** Pagos del usuario, del más reciente al más antiguo, con su ticket. */
+  getMyPayments() {
+    return this.http.get<PaymentTransaction[]>(`${this.apiUrl}/me`);
+  }
+
   parseQRContent(content: string): BusUnitQRData | null {
     try {
       const data = JSON.parse(content) as Partial<BusUnitQRData>;

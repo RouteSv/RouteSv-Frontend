@@ -90,3 +90,12 @@ Requieren token.
 - `PATCH /api/auth/me` con `{ name?, phoneNumber? }` devuelve el usuario actualizado. `phoneNumber` acepta 8 a 15 dígitos (se ignoran espacios y guiones); `null` lo borra.
 - `PATCH /api/auth/me/password` con `{ currentPassword, newPassword }` responde `204`. Si la contraseña actual está mal responde `400` (no `401`), así que no debe cerrarse la sesión por ese error. La nueva debe tener 8 a 128 caracteres y ser distinta de la actual.
 
+## Pagos
+
+Requieren token, salvo `config`.
+
+- `GET /api/payments/config` devuelve `{ mode, clientId, currency }`; `mode` es `mock`, `sandbox` o `live`. En `mock` no se carga el SDK de PayPal y el pago se simula.
+- `POST /api/payments/paypal/create-order` con `{ busId, amount }` devuelve `{ orderId, paymentId, amount, currency }`. Si `amount` no coincide con la tarifa de la ruta responde `400`.
+- `POST /api/payments/paypal/capture-order` con `{ orderId, busId }` devuelve el pago con su `ticket`.
+- `GET /api/payments/me` devuelve los pagos del usuario, del más reciente al más antiguo. Cada uno trae `status` (`pending`, `completed`, `failed`), `method` (`DEMO`, `PAYPAL_SANDBOX`, `PAYPAL`) y `ticket` (o `null`). El ticket trae `status` (`ACTIVE`, `USED`, `EXPIRED`) y `qr`, que solo viene en los tickets activos.
+- Wompi todavía no está disponible en el backend.
