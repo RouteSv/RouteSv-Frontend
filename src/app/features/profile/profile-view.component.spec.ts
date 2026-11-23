@@ -47,5 +47,8 @@ describe('ProfileViewComponent settings navigation', () => {
 
     expect(fixture.nativeElement.querySelector('a[href="/profile/edit"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('a[href="/profile/password"]')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('a[href="/profile/payment-methods"]'),
+    ).not.toBeNull();
   });
 });

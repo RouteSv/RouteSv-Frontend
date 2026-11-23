@@ -1,0 +1,163 @@
+<main class="min-h-screen bg-white pb-28">
+  <header
+    class="flex items-center gap-3 border-b border-routesv-gray-100 bg-white px-5 py-4 shadow-sm"
+  >
+    <a
+      routerLink="/profile"
+      aria-label="Volver al perfil"
+      class="flex h-10 w-10 items-center justify-center rounded-full text-routesv-blue-800 hover:bg-routesv-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-routesv-blue-800"
+    >
+      <span class="icon-[lucide--arrow-left] text-xl" aria-hidden="true"></span>
+    </a>
+    <h1 class="text-xl font-bold text-routesv-gray-900">Métodos de pago</h1>
+  </header>
+
+  <div class="mx-auto max-w-md space-y-6 px-5 pt-6">
+    <section aria-labelledby="methods-title" class="space-y-3">
+      <h2 id="methods-title" class="text-lg font-semibold text-routesv-gray-900">
+        Cómo puedes pagar
+      </h2>
+
+      <div
+        class="flex items-center gap-3 rounded-2xl border border-routesv-gray-200 bg-routesv-gray-50 p-4"
+      >
+        <span
+          class="icon-[lucide--wallet] shrink-0 text-2xl text-routesv-blue-800"
+          aria-hidden="true"
+        ></span>
+        <div class="flex-1">
+          <p class="font-semibold text-routesv-gray-900">PayPal</p>
+          <p class="text-xs text-routesv-gray-800">{{ paypalStatus() }}</p>
+        </div>
+        <span
+          class="icon-[lucide--circle-check] shrink-0 text-xl text-green-700"
+          aria-hidden="true"
+        ></span>
+      </div>
+
+      <div
+        class="flex items-center gap-3 rounded-2xl border border-routesv-gray-200 bg-routesv-gray-50 p-4 opacity-70"
+      >
+        <span
+          class="icon-[lucide--credit-card] shrink-0 text-2xl text-routesv-gray-800"
+          aria-hidden="true"
+        ></span>
+        <div class="flex-1">
+          <p class="font-semibold text-routesv-gray-900">Wompi</p>
+          <p class="text-xs text-routesv-gray-800">Tarjeta de débito o crédito · Próximamente</p>
+        </div>
+      </div>
+
+      <p class="text-sm leading-relaxed text-routesv-gray-800">
+        Para pagar tu pasaje, escanea el código QR que está en la unidad. El monto es la tarifa de
+        la ruta y al pagar recibes un ticket con su QR para mostrarlo al conductor.
+      </p>
+
+      <a
+        routerLink="/payment"
+        class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3.5 font-bold text-white shadow-md transition-all hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-routesv-blue-800"
+      >
+        <span class="icon-[lucide--qr-code] text-lg" aria-hidden="true"></span>
+        Pagar con QR
+      </a>
+    </section>
+
+    <section aria-labelledby="payments-title" class="space-y-3">
+      <h2 id="payments-title" class="text-lg font-semibold text-routesv-gray-900">Mis pagos</h2>
+
+      @if (paymentsError()) {
+        <div
+          role="alert"
+          class="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
+          <span>{{ paymentsError() }}</span>
+          <button type="button" (click)="loadPayments()" class="font-bold underline">
+            Reintentar
+          </button>
+        </div>
+      } @else if (payments(); as list) {
+        @if (list.length === 0) {
+          <p class="text-sm text-routesv-gray-800">Aún no tienes pagos.</p>
+        } @else {
+          <ul class="space-y-3">
+            @for (payment of list; track payment.id) {
+              <li class="rounded-2xl border border-routesv-gray-200 p-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <p class="font-semibold text-routesv-gray-900">
+                      Ruta {{ payment.busUnit.routeCode }} · Unidad {{ payment.busUnit.unitNumber }}
+                    </p>
+                    <p class="text-xs text-routesv-gray-800">
+                      {{ payment.createdAt | date: dateFormat }} · {{ methodLabel(payment) }}
+                    </p>
+                  </div>
+                  <p class="font-bold text-routesv-gray-900">
+                    {{ payment.amount | currency: 'USD' }}
+                  </p>
+                </div>
+
+                @if (payment.ticket; as ticket) {
+                  <div class="mt-3 flex items-center justify-between gap-3 text-sm">
+                    @switch (ticket.status) {
+                      @case ('ACTIVE') {
+                        <span class="text-green-700">
+                          Ticket {{ ticket.ticketNumber }} · válido hasta
+                          {{ ticket.validUntil | date: 'h:mm a' }}
+                        </span>
+                      }
+                      @case ('USED') {
+                        <span class="text-routesv-gray-800"
+                          >Ticket {{ ticket.ticketNumber }} · ya se usó</span
+                        >
+                      }
+                      @default {
+                        <span class="text-routesv-gray-800"
+                          >Ticket {{ ticket.ticketNumber }} · venció</span
+                        >
+                      }
+                    }
+                    @if (ticket.status === 'ACTIVE' && ticket.qr) {
+                      <button
+                        type="button"
+                        (click)="toggleQr(payment)"
+                        [attr.aria-expanded]="openQrId() === payment.id"
+                        class="shrink-0 font-bold text-routesv-blue-800 underline"
+                      >
+                        {{ openQrId() === payment.id ? 'Ocultar QR' : 'Ver QR' }}
+                      </button>
+                    }
+                  </div>
+                  @if (openQrId() === payment.id && qrImages()[payment.id]) {
+                    <div class="mt-3 text-center">
+                      <p class="text-sm text-routesv-gray-800">Muestra este QR al conductor.</p>
+                      <img
+                        [src]="qrImages()[payment.id]"
+                        [alt]="'Código QR del ticket ' + ticket.ticketNumber"
+                        width="256"
+                        height="256"
+                        class="mx-auto"
+                      />
+                    </div>
+                  }
+                } @else {
+                  <p class="mt-3 text-sm text-routesv-gray-800">
+                    {{
+                      payment.status === 'pending'
+                        ? 'Pago pendiente de confirmación.'
+                        : 'El pago no se completó.'
+                    }}
+                  </p>
+                }
+              </li>
+            }
+          </ul>
+        }
+      } @else {
+        <p role="status" class="flex items-center gap-2 text-sm text-routesv-gray-800">
+          <span class="icon-[lucide--loader-circle] animate-spin" aria-hidden="true"></span>
+          Cargando tus pagos…
+        </p>
+      }
+    </section>
+  </div>
+</main>

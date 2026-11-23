@@ -31,6 +31,7 @@
 - Editar nombre y teléfono en `/profile/edit` mediante `PATCH /api/auth/me`; la sesión guardada se actualiza con la respuesta.
 - Cambiar contraseña en `/profile/password` mediante `PATCH /api/auth/me/password` (pide la contraseña actual; el backend responde `400` si está mal y `204` si se cambió).
 - El perfil muestra el teléfono cuando existe.
+- `/profile/payment-methods` muestra los métodos de pago: PayPal disponible (indica si está en modo de prueba según `GET /api/payments/config`) y Wompi como próximamente. Incluye el acceso a pagar con QR y "Mis pagos" (`GET /api/payments/me`), donde se puede volver a ver el QR de los tickets activos.
 
 ### Rutas
 
@@ -63,6 +64,14 @@
 - El buscador del mapa recibe el foco al entrar desde Home.
 - Las sugerencias estáticas de destinos fueron retiradas porque el backend todavía no expone búsqueda de destinos.
 
+### Pago de pasaje
+
+- La pantalla protegida `/payment` identifica la unidad a partir de su QR. Permite usar la cámara o subir una foto.
+- El resumen muestra ruta, unidad y tarifa indicada en el QR. La API verifica el precio cuando se crea la orden.
+- El botón de PayPal crea la orden en la API y la captura después de la aprobación. El modo `mock` muestra un botón de simulación. Solo se muestra un QR de abordaje cuando el backend devuelve un ticket activo con un QR firmado.
+- El ticket también queda disponible en Mis pagos (`/profile/payment-methods`) si el pasajero sale de la pantalla.
+- Para probar, inicia el frontend en desarrollo contra el backend local, escanea el QR de una unidad y selecciona «Continuar al pago». Con `PAYPAL_MODE=mock` pulsa «Simular pago». Con `PAYPAL_MODE=sandbox` y credenciales de prueba en el backend, aprueba con una cuenta personal de Sandbox.
+
 ## Pendiente
 
 - Validar visualmente el mapa con backend y tiles disponibles en el entorno final.
@@ -73,6 +82,7 @@
 - Implementar búsqueda real de destinos cuando exista un endpoint compatible.
 - Validar visualmente en móvil el encuadre de rutas, la prioridad frente a ubicación y el gesto de arrastre del panel.
 - Añadir pruebas de integración con un backend de prueba o mocks de API compartidos.
+- Verificar el flujo con el lector del conductor.
 - Resolver o documentar el comportamiento del runner completo de Vitest cuando el entorno produzca errores `ENOENT` temporales.
 
 ## Pruebas unitarias añadidas

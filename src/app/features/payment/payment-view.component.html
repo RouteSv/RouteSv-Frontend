@@ -1,41 +1,105 @@
-<div class="min-h-screen bg-black text-white flex flex-col justify-between p-6">
-  <!-- Header de navegación superior -->
-  <div class="flex items-center justify-between pt-4">
+<div class="min-h-screen bg-black p-6 text-white">
+  <header class="mx-auto flex max-w-md items-center gap-3 pt-4">
     <button
       type="button"
       (click)="goBack()"
+      [disabled]="busy()"
       aria-label="Regresar"
-      class="btn btn-circle btn-sm btn-ghost text-white"
+      class="btn btn-circle btn-ghost"
     >
-      <span class="icon-[lucide--arrow-left] text-2xl"></span>
+      <span class="icon-[lucide--arrow-left] text-2xl" aria-hidden="true"></span>
     </button>
-    <h1 class="text-base font-bold tracking-wide">ESCANEAR CÓDIGO QR</h1>
-    <div class="w-8"></div>
-  </div>
+    <h1 class="text-lg font-bold">Pagar pasaje</h1>
+  </header>
 
-  <!-- Área de escáner simulada (pantalla completa para la cámara) -->
-  <div class="flex-1 flex flex-col items-center justify-center text-center my-8">
-    <div
-      class="relative w-64 h-64 border-2 border-dashed border-yellow-400 rounded-3xl flex items-center justify-center p-4"
-    >
-      <span class="icon-[lucide--qr-code] text-7xl text-yellow-400 animate-pulse"></span>
-      <div class="absolute -bottom-8 text-xs text-gray-300">
-        Apunta la cámara al código QR del autobús
-      </div>
-    </div>
-    <p class="text-xs text-gray-400 mt-14 max-w-xs">
-      El pago se procesará de forma segura e instantánea a través de PayPal.
-    </p>
-  </div>
-
-  <!-- Acciones inferiores -->
-  <div class="pb-6">
-    <button
-      type="button"
-      (click)="goBack()"
-      class="btn btn-outline btn-warning w-full rounded-full"
-    >
-      Cancelar
-    </button>
-  </div>
+  <main class="mx-auto mt-8 max-w-md space-y-4">
+    @if (unit(); as bus) {
+      <section class="space-y-3 rounded-2xl border border-gray-600 p-5" aria-live="polite">
+        <h2 class="font-bold">Unidad identificada</h2>
+        <p>Ruta {{ bus.routeCode }} · Unidad {{ bus.unitNumber }}</p>
+        <p>Tarifa indicada en el QR {{ bus.fare | currency: 'USD' }}</p>
+        @if (!checkoutReady() && !approvedOrder() && !ticket()) {
+          <button
+            type="button"
+            (click)="prepareCheckout()"
+            [disabled]="busy()"
+            class="btn btn-warning w-full"
+          >
+            Continuar al pago
+          </button>
+        }
+        @if (checkoutReady() && config()?.mode === 'mock' && !approvedOrder()) {
+          <p>Modo de prueba. Este pago es simulado.</p>
+          <button
+            type="button"
+            (click)="simulatePayment()"
+            [disabled]="busy()"
+            class="btn btn-warning w-full"
+          >
+            Simular pago
+          </button>
+        }
+        <div #paypalContainer [hidden]="!!approvedOrder() || !!ticket()"></div>
+        @if (approvedOrder()) {
+          <button
+            type="button"
+            (click)="confirmAgain()"
+            [disabled]="busy()"
+            class="btn btn-warning w-full"
+          >
+            Consultar la misma orden
+          </button>
+        }
+        @if (busy()) {
+          <p role="status">Procesando…</p>
+        }
+        @if (paymentNotice()) {
+          <p role="status">{{ paymentNotice() }}</p>
+        }
+        @if (paymentError()) {
+          <p role="alert" class="text-red-300">{{ paymentError() }}</p>
+        }
+        <button
+          type="button"
+          (click)="scanAnother()"
+          [disabled]="busy()"
+          class="btn btn-outline w-full"
+        >
+          Escanear otra unidad
+        </button>
+      </section>
+      @if (ticket(); as pass) {
+        <section class="space-y-3 rounded-2xl border border-gray-600 p-5" aria-live="polite">
+          <h2 class="font-bold">Ticket {{ pass.ticketNumber }}</h2>
+          <p>Válido hasta {{ pass.validUntil | date: 'dd/MM/yyyy h:mm a' }}</p>
+          @if (ticketImage()) {
+            <p>Muestra este QR al conductor.</p>
+            <img
+              [src]="ticketImage()"
+              alt="Código QR del pase de abordaje"
+              width="256"
+              height="256"
+              class="mx-auto"
+            />
+          } @else if (pass.status === 'USED') {
+            <p>Este ticket ya se usó.</p>
+          } @else if (pass.status === 'EXPIRED') {
+            <p>Este ticket venció.</p>
+          }
+          <p class="text-sm text-gray-300">
+            También lo puedes volver a ver en
+            <a routerLink="/profile/payment-methods" class="font-bold text-yellow-300 underline"
+              >Mis pagos</a
+            >.
+          </p>
+        </section>
+      }
+    } @else {
+      <p>Escanea el código QR que está en el autobús.</p>
+      <app-qr-reader (codeRead)="onReadCode($event)" />
+      @if (scanError()) {
+        <p role="alert" class="text-sm text-red-300">{{ scanError() }}</p>
+      }
+    }
+  </main>
 </div>

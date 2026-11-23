@@ -1,4 +1,13 @@
-export type PaymentStatus = 'pending' | 'completed' | 'failed' | 'cancelled';
+export type PaymentStatus = 'pending' | 'completed' | 'failed';
+
+/** Cómo se cobró: DEMO es el pago simulado (modo mock). */
+export type PaymentMethod = 'DEMO' | 'PAYPAL_SANDBOX' | 'PAYPAL';
+
+export interface PaymentConfig {
+  mode: 'mock' | 'sandbox' | 'live';
+  clientId: string | null;
+  currency: 'USD';
+}
 
 export interface BusUnitQRData {
   busId: string;
@@ -16,7 +25,10 @@ export interface PaymentTransaction {
   amount: number;
   currency: 'USD';
   status: PaymentStatus;
+  method?: PaymentMethod;
   createdAt: string;
+  capturedAt?: string | null;
+  ticket: DigitalTicket | null;
 }
 
 export interface DigitalTicket {
@@ -27,4 +39,6 @@ export interface DigitalTicket {
   amount: number;
   issuedAt: string;
   validUntil: string;
+  status: 'ACTIVE' | 'USED' | 'EXPIRED';
+  qr: string | null;
 }

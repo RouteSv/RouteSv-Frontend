@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { BusUnitQRData, DigitalTicket, PaymentTransaction } from '../models/payment.model';
+import { BusUnitQRData, PaymentConfig, PaymentTransaction } from '../models/payment.model';
 
 @Injectable({
   providedIn: 'root',
@@ -11,17 +11,33 @@ export class PaymentService {
   private readonly apiUrl = `${environment.apiUrl}/payments`;
 
   readonly currentScannedUnit = signal<BusUnitQRData | null>(null);
-  readonly currentTicket = signal<DigitalTicket | null>(null);
+
+  getConfig() {
+    return this.http.get<PaymentConfig>(`${this.apiUrl}/config`);
+  }
+
+  /** Pagos del usuario, del más reciente al más antiguo, con su ticket. */
+  getMyPayments() {
+    return this.http.get<PaymentTransaction[]>(`${this.apiUrl}/me`);
+  }
 
   parseQRContent(content: string): BusUnitQRData | null {
     try {
       const data = JSON.parse(content) as Partial<BusUnitQRData>;
-      if (data.busId && data.routeCode && typeof data.fare === 'number') {
+      if (
+        typeof data?.busId === 'string' &&
+        data.busId.trim() &&
+        typeof data.routeCode === 'string' &&
+        data.routeCode.trim() &&
+        typeof data.fare === 'number' &&
+        Number.isFinite(data.fare) &&
+        data.fare > 0
+      ) {
         const unit: BusUnitQRData = {
           busId: data.busId,
           routeCode: data.routeCode,
-          unitNumber: data.unitNumber ?? 'N/A',
-          driverName: data.driverName,
+          unitNumber: typeof data.unitNumber === 'string' ? data.unitNumber : 'N/A',
+          driverName: typeof data.driverName === 'string' ? data.driverName : undefined,
           fare: data.fare,
         };
         this.currentScannedUnit.set(unit);
