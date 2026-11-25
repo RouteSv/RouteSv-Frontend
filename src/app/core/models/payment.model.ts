@@ -42,3 +42,15 @@ export interface DigitalTicket {
   status: 'ACTIVE' | 'USED' | 'EXPIRED';
   qr: string | null;
 }
+
+export interface PassValidationResult {
+  valid: boolean;
+  reason: string | null;
+  message: string;
+  pass: {
+    id: string;
+    status: 'ACTIVE' | 'USED' | 'EXPIRED';
+    usedAt: string | null;
+    expiresAt: string;
+  } | null;
+}

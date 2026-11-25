@@ -1,7 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { BusUnitQRData, PaymentConfig, PaymentTransaction } from '../models/payment.model';
+import {
+  BusUnitQRData,
+  PassValidationResult,
+  PaymentConfig,
+  PaymentTransaction,
+} from '../models/payment.model';
+import { RouteSummary } from '../models/route.model';
 
 @Injectable({
   providedIn: 'root',
@@ -9,6 +15,7 @@ import { BusUnitQRData, PaymentConfig, PaymentTransaction } from '../models/paym
 export class PaymentService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/payments`;
+  private readonly passesUrl = `${environment.apiUrl}/passes`;
 
   readonly currentScannedUnit = signal<BusUnitQRData | null>(null);
 
@@ -60,6 +67,26 @@ export class PaymentService {
     return this.http.post<PaymentTransaction>(`${this.apiUrl}/paypal/capture-order`, {
       orderId,
       busId: unit.busId,
+    });
+  }
+
+  /** Construye el QR equivalente al que genera el seed del backend para pruebas sin cámara. */
+  buildSeededUnitFromRoute(route: RouteSummary): BusUnitQRData {
+    const prefix = route.type === 'MICROBUS' ? 'MB' : 'B';
+    return {
+      busId: `${route.id}-u01`,
+      routeCode: route.code,
+      unitNumber: `${prefix}-${route.code}-01`,
+      driverName: 'Conductor Demo',
+      fare: route.fare,
+    };
+  }
+
+  /** Valida el QR de un pasajero al abordar (solo DRIVER o ADMIN). */
+  validatePass(qr: string, routeId: string) {
+    return this.http.post<PassValidationResult>(`${this.passesUrl}/validate`, {
+      qr,
+      routeId,
     });
   }
 

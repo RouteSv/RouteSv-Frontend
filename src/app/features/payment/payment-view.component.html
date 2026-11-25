@@ -1,18 +1,23 @@
-<div class="min-h-screen bg-black p-6 text-white">
-  <header class="mx-auto flex max-w-md items-center gap-3 pt-4">
-    <button
-      type="button"
-      (click)="goBack()"
-      [disabled]="busy()"
-      aria-label="Regresar"
-      class="btn btn-circle btn-ghost"
-    >
-      <span class="icon-[lucide--arrow-left] text-2xl" aria-hidden="true"></span>
-    </button>
-    <h1 class="text-lg font-bold">Pagar pasaje</h1>
+<div class="min-h-screen bg-black p-6 pb-12 text-white">
+  <header class="mx-auto flex max-w-md items-center justify-between pt-4">
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        (click)="goBack()"
+        [disabled]="busy()"
+        aria-label="Regresar"
+        class="btn btn-circle btn-ghost"
+      >
+        <span class="icon-[lucide--arrow-left] text-2xl" aria-hidden="true"></span>
+      </button>
+      <h1 class="text-lg font-bold">Pagar pasaje</h1>
+    </div>
+    <a routerLink="/profile/payment-methods" class="text-xs font-semibold text-yellow-300 underline">
+      Mis pagos
+    </a>
   </header>
 
-  <main class="mx-auto mt-8 max-w-md space-y-4">
+  <main class="mx-auto mt-6 max-w-md space-y-5">
     @if (unit(); as bus) {
       <section class="space-y-3 rounded-2xl border border-gray-600 p-5" aria-live="polite">
         <h2 class="font-bold">Unidad identificada</h2>
@@ -21,6 +26,7 @@
         @if (!checkoutReady() && !approvedOrder() && !ticket()) {
           <button
             type="button"
+            data-testid="prepare-checkout"
             (click)="prepareCheckout()"
             [disabled]="busy()"
             class="btn btn-warning w-full"
@@ -29,9 +35,10 @@
           </button>
         }
         @if (checkoutReady() && config()?.mode === 'mock' && !approvedOrder()) {
-          <p>Modo de prueba. Este pago es simulado.</p>
+          <p class="text-sm text-amber-300">Modo de prueba. Este pago es simulado (sin cobro real).</p>
           <button
             type="button"
+            data-testid="confirm-simulated-payment"
             (click)="simulatePayment()"
             [disabled]="busy()"
             class="btn btn-warning w-full"
@@ -79,12 +86,26 @@
               alt="Código QR del pase de abordaje"
               width="256"
               height="256"
-              class="mx-auto"
+              class="mx-auto rounded-xl bg-white p-2"
             />
           } @else if (pass.status === 'USED') {
             <p>Este ticket ya se usó.</p>
           } @else if (pass.status === 'EXPIRED') {
             <p>Este ticket venció.</p>
+          }
+          @if (pass.qr) {
+            <div class="space-y-2">
+              <div class="rounded-xl bg-gray-900 p-2.5 font-mono text-[11px] break-all text-gray-200">
+                {{ pass.qr }}
+              </div>
+              <button
+                type="button"
+                (click)="copyTicketQr(pass)"
+                class="btn btn-outline btn-sm w-full"
+              >
+                {{ copiedQr() ? 'Token QR copiado' : 'Copiar token QR del ticket' }}
+              </button>
+            </div>
           }
           <p class="text-sm text-gray-300">
             También lo puedes volver a ver en
@@ -100,6 +121,146 @@
       @if (scanError()) {
         <p role="alert" class="text-sm text-red-300">{{ scanError() }}</p>
       }
+
+      <!-- Simulador de QR de unidad (para pruebas sin cámara o sin QR impreso) -->
+      @if (routes().length > 0) {
+        <section class="space-y-3 rounded-2xl border border-gray-700 bg-gray-950 p-4">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-sky-300">
+            Simulador de QR de unidad (pruebas)
+          </h2>
+
+          <label class="block text-xs text-gray-300">
+            Ruta de la unidad:
+            <select
+              class="select select-sm mt-1 w-full bg-gray-900 border-gray-700 text-white"
+              [ngModel]="selectedSimRouteId()"
+              (ngModelChange)="selectedSimRouteId.set($event)"
+            >
+              @for (route of routes(); track route.id) {
+                <option [value]="route.id">
+                  {{ route.type === 'MICROBUS' ? 'Micro' : 'Bus' }} {{ route.code }} — {{ route.name }} ({{ route.fare | currency: 'USD' }})
+                </option>
+              }
+            </select>
+          </label>
+
+          @if (simulatedUnit(); as sim) {
+            <div class="flex items-center gap-3 rounded-xl bg-gray-900 p-3">
+              @if (simulatedUnitQrImage()) {
+                <img
+                  [src]="simulatedUnitQrImage()"
+                  alt="QR simulado de la unidad"
+                  class="h-20 w-20 shrink-0 rounded-lg bg-white p-1"
+                />
+              }
+              <div class="min-w-0 flex-1 space-y-1 text-xs">
+                <p class="font-bold truncate">{{ sim.unitNumber }}</p>
+                <p class="text-[11px] text-gray-400 truncate">ID: {{ sim.busId }}</p>
+                <p class="text-amber-300 font-semibold">Tarifa: {{ sim.fare | currency: 'USD' }}</p>
+                @if (simulatedUnitQrImage()) {
+                  <a
+                    [href]="simulatedUnitQrImage()"
+                    [download]="sim.busId + '-qr.png'"
+                    class="inline-block text-[11px] text-sky-300 underline"
+                  >
+                    Descargar QR (.png)
+                  </a>
+                }
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-testid="simulate-unit-scan"
+              (click)="simulateUnitScan()"
+              class="btn btn-primary btn-sm w-full"
+            >
+              Simular escaneo de {{ sim.unitNumber }}
+            </button>
+          }
+        </section>
+      }
+
+      <details class="rounded-2xl border border-gray-800 p-4">
+        <summary class="cursor-pointer text-xs font-semibold text-gray-300">
+          Pegar JSON del QR manualmente
+        </summary>
+        <div class="mt-3 space-y-2">
+          <textarea
+            rows="2"
+            [ngModel]="manualQrText()"
+            (ngModelChange)="manualQrText.set($event)"
+            placeholder='{"busId":"micro-2-u01","routeCode":"2","unitNumber":"MB-2-01","fare":0.25}'
+            class="textarea textarea-sm w-full bg-gray-900 border-gray-700 font-mono text-xs text-white"
+          ></textarea>
+          <button
+            type="button"
+            (click)="parseManualQr()"
+            class="btn btn-outline btn-xs border-amber-400 text-amber-300"
+          >
+            Leer JSON de unidad
+          </button>
+        </div>
+      </details>
+    }
+
+    @if (isDriverOrAdmin()) {
+      <section class="space-y-3 rounded-2xl border border-emerald-500/40 bg-gray-950 p-4">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">
+          Modo Conductor: Validar ticket QR
+        </h2>
+        <p class="text-xs text-gray-300">
+          Pega el token QR (<code class="font-mono">RSV1...</code>) del pasajero y elige tu ruta.
+        </p>
+
+        @if (routes().length > 0) {
+          <select
+            class="select select-sm w-full bg-gray-900 border-gray-700 text-white"
+            [ngModel]="validateRouteId()"
+            (ngModelChange)="validateRouteId.set($event)"
+          >
+            @for (route of routes(); track route.id) {
+              <option [value]="route.id">
+                {{ route.type === 'MICROBUS' ? 'Micro' : 'Bus' }} {{ route.code }} — {{ route.name }}
+              </option>
+            }
+          </select>
+        }
+
+        <input
+          type="text"
+          [ngModel]="validateQrInput()"
+          (ngModelChange)="validateQrInput.set($event)"
+          placeholder="RSV1.<id>.<exp>.<firma>"
+          class="input input-sm w-full bg-gray-900 border-gray-700 font-mono text-xs text-white"
+        />
+
+        <button
+          type="button"
+          [disabled]="isValidating()"
+          (click)="validatePassengerTicket()"
+          class="btn btn-success btn-sm w-full text-black font-bold"
+        >
+          {{ isValidating() ? 'Validando…' : 'Validar ticket' }}
+        </button>
+
+        @if (validationResult(); as res) {
+          <div
+            role="status"
+            class="rounded-xl border p-3 text-xs"
+            [class]="
+              res.valid
+                ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200'
+                : 'border-red-400/50 bg-red-500/15 text-red-200'
+            "
+          >
+            <p class="font-bold">{{ res.message }}</p>
+            @if (res.reason) {
+              <p class="opacity-80">Motivo: {{ res.reason }}</p>
+            }
+          </div>
+        }
+      </section>
     }
   </main>
 </div>

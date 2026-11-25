@@ -1,22 +1,42 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { loadScript, type PayPalButtonsComponent } from '@paypal/paypal-js';
 import { toDataURL } from 'qrcode';
 import { firstValueFrom } from 'rxjs';
-import type { BusUnitQRData, DigitalTicket, PaymentConfig } from '../../core/models/payment.model';
+import type {
+  BusUnitQRData,
+  DigitalTicket,
+  PassValidationResult,
+  PaymentConfig,
+} from '../../core/models/payment.model';
+import { AuthService } from '../../core/services/auth.service';
+import { BusRouteService } from '../../core/services/bus-route.service';
 import { PaymentService } from '../../core/services/payment.service';
 import { QrReaderComponent } from '../../shared/components/qr-reader/qr-reader.component';
 
 @Component({
   selector: 'app-payment-view',
-  imports: [CurrencyPipe, DatePipe, QrReaderComponent, RouterLink],
+  imports: [CurrencyPipe, DatePipe, FormsModule, QrReaderComponent, RouterLink],
   templateUrl: './payment-view.component.html',
 })
-export class PaymentViewComponent {
+export class PaymentViewComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly payment = inject(PaymentService);
+  private readonly authService = inject(AuthService, { optional: true });
+  private readonly busRouteService = inject(BusRouteService, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
   private readonly paypalContainer =
     viewChild.required<ElementRef<HTMLDivElement>>('paypalContainer');
@@ -33,17 +53,99 @@ export class PaymentViewComponent {
   readonly ticketImage = signal('');
   readonly checkoutReady = signal(false);
 
+  // Simulador de QR de unidad y validador de conductor (pruebas sin cámara física)
+  readonly routes = computed(() => this.busRouteService?.routes() ?? []);
+  readonly selectedSimRouteId = signal('');
+  readonly simulatedUnit = computed<BusUnitQRData | null>(() => {
+    const list = this.routes();
+    if (list.length === 0 || !this.payment.buildSeededUnitFromRoute) return null;
+    const id =
+      this.selectedSimRouteId() ||
+      this.busRouteService?.selectedRoute()?.id ||
+      list[0].id;
+    const route = list.find((r) => r.id === id) ?? list[0];
+    return this.payment.buildSeededUnitFromRoute(route);
+  });
+  readonly simulatedUnitQrImage = signal('');
+  readonly manualQrText = signal('');
+  readonly copiedQr = signal(false);
+
+  readonly isDriverOrAdmin = computed(() => {
+    const role = this.authService?.currentUser()?.role;
+    return role === 'DRIVER' || role === 'ADMIN';
+  });
+  readonly validateQrInput = signal('');
+  readonly validateRouteId = signal('');
+  readonly isValidating = signal(false);
+  readonly validationResult = signal<PassValidationResult | null>(null);
+
   constructor() {
     this.payment.clearScannedUnit();
     this.destroyRef.onDestroy(() => this.closeButtons());
+
+    effect(() => {
+      const sim = this.simulatedUnit();
+      if (!sim) {
+        this.simulatedUnitQrImage.set('');
+        return;
+      }
+      void toDataURL(JSON.stringify(sim), { width: 200, margin: 2 })
+        .then((url) => {
+          if (!this.destroyRef.destroyed) this.simulatedUnitQrImage.set(url);
+        })
+        .catch(() => this.simulatedUnitQrImage.set(''));
+    });
+  }
+
+  ngOnInit(): void {
+    const preselected = this.busRouteService?.selectedRoute();
+    if (preselected) {
+      this.selectedSimRouteId.set(preselected.id);
+      this.validateRouteId.set(preselected.id);
+    }
+
+    if (this.busRouteService && this.busRouteService.routes().length === 0) {
+      this.busRouteService.loadRoutes().subscribe({
+        next: (list) => {
+          if (list.length > 0 && !this.selectedSimRouteId()) {
+            this.selectedSimRouteId.set(list[0].id);
+          }
+          if (list.length > 0 && !this.validateRouteId()) {
+            this.validateRouteId.set(list[0].id);
+          }
+        },
+        error: () => undefined,
+      });
+    } else if (!this.validateRouteId() && this.routes().length > 0) {
+      this.validateRouteId.set(this.routes()[0].id);
+    }
   }
 
   onReadCode(code: string): void {
+    this.copiedQr.set(false);
     this.scanError.set(
       this.payment.parseQRContent(code)
         ? ''
         : 'Este código no corresponde a una unidad de RouteSV.',
     );
+  }
+
+  simulateUnitScan(): void {
+    const sim = this.simulatedUnit();
+    if (!sim) {
+      this.scanError.set('Selecciona una ruta para simular su unidad.');
+      return;
+    }
+    this.onReadCode(JSON.stringify(sim));
+  }
+
+  parseManualQr(): void {
+    const text = this.manualQrText().trim();
+    if (!text) {
+      this.scanError.set('Pega el JSON del código QR de la unidad.');
+      return;
+    }
+    this.onReadCode(text);
   }
 
   scanAnother(): void {
@@ -55,8 +157,43 @@ export class PaymentViewComponent {
     this.approvedOrder.set(null);
     this.ticket.set(null);
     this.ticketImage.set('');
+    this.copiedQr.set(false);
     this.checkoutReady.set(false);
     this.payment.clearScannedUnit();
+  }
+
+  async copyTicketQr(pass: DigitalTicket): Promise<void> {
+    if (!pass.qr) return;
+    try {
+      await navigator.clipboard.writeText(pass.qr);
+      this.copiedQr.set(true);
+      if (this.isDriverOrAdmin()) {
+        this.validateQrInput.set(pass.qr);
+      }
+    } catch {
+      this.paymentNotice.set('Selecciona y copia el token manualmente.');
+    }
+  }
+
+  validatePassengerTicket(): void {
+    const qr = this.validateQrInput().trim();
+    const routeId = this.validateRouteId();
+    if (!qr || !routeId || !this.payment.validatePass) return;
+
+    this.paymentError.set('');
+    this.validationResult.set(null);
+    this.isValidating.set(true);
+
+    this.payment.validatePass(qr, routeId).subscribe({
+      next: (res) => {
+        this.isValidating.set(false);
+        this.validationResult.set(res);
+      },
+      error: (error) => {
+        this.isValidating.set(false);
+        this.showError(error, 'No se pudo validar el ticket.');
+      },
+    });
   }
 
   async prepareCheckout(): Promise<void> {
