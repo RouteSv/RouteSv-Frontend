@@ -21,6 +21,15 @@ export interface DriverRouteOption {
   name: string;
 }
 
+/** Dinero cobrado por el conductor con su QR. */
+export interface DriverEarnings {
+  total: number;
+  count: number;
+  today: number;
+  todayCount: number;
+  currency: string;
+}
+
 /** Datos del conductor: su QR fijo de cobro y la ruta que maneja. */
 @Injectable({ providedIn: 'root' })
 export class DriverService {
@@ -35,6 +44,11 @@ export class DriverService {
   /** Cambia la ruta del conductor y devuelve su QR para esa ruta. */
   setRoute(routeId: string) {
     return this.http.post<DriverQr>(`${this.api}/rides/qr`, { routeId });
+  }
+
+  /** Dinero cobrado por el conductor (total y hoy). */
+  getEarnings() {
+    return this.http.get<DriverEarnings>(`${this.api}/rides/earnings`);
   }
 
   getRoutes() {

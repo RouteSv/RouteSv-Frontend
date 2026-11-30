@@ -3,6 +3,8 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { User } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
+import { Capacitor } from '@capacitor/core';
+import { DriverEarningsComponent } from '../driver/driver-earnings.component';
 import { ProfileService } from './profile.service';
 
 interface SettingsItem {
@@ -14,7 +16,7 @@ interface SettingsItem {
 
 @Component({
   selector: 'app-profile-view',
-  imports: [RouterLink],
+  imports: [RouterLink, DriverEarningsComponent],
   templateUrl: './profile-view.component.html',
 })
 export class ProfileViewComponent implements OnInit {
@@ -37,8 +39,14 @@ export class ProfileViewComponent implements OnInit {
     () => this.profile()?.phoneNumber ?? this.auth.currentUser()?.phoneNumber ?? null,
   );
 
+  /** Conductor: muestra su tarjeta de Dinero ganado (solo en la web). */
+  readonly isDriver = computed(
+    () => String(this.profile()?.role ?? this.auth.currentUser()?.role ?? '').toLowerCase() === 'driver',
+  );
+
   // Aun hay pendientes: cuando existan sus páginas, se cambian por routerLink
-  readonly settings: SettingsItem[] = [
+  // En la web no se muestra Cambiar tema (modo oscuro); en la APK sigue igual
+  readonly settings: SettingsItem[] = ([
     {
       id: 'payment-methods',
       route: '/profile/payment-methods',
@@ -68,7 +76,7 @@ export class ProfileViewComponent implements OnInit {
       label: 'Términos y condiciones',
       icon: 'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z',
     },
-  ];
+  ] as SettingsItem[]).filter((item) => item.id !== 'theme' || Capacitor.isNativePlatform());
 
   ngOnInit(): void {
     this.loadProfile();

@@ -55,6 +55,10 @@
       </a>
     </section>
 
+    @if (isDriver()) {
+      <app-driver-earnings />
+    }
+
     <!-- CONFIGURACIONES -->
     <section>
       <h3 class="mb-3 text-xl font-semibold text-routesv-gray-900">Configuraciones</h3>
