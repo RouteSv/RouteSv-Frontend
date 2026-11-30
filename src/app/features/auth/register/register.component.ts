@@ -178,7 +178,7 @@ export class RegisterComponent {
     this.authService.register(data).subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.router.navigateByUrl(isDriver ? '/conductor' : this.returnUrl || '/home');
+        this.router.navigateByUrl(isDriver ? '/payment' : this.returnUrl || '/home');
       },
       error: (error: HttpErrorResponse) => {
         this.isLoading.set(false);

@@ -50,7 +50,9 @@ export const routes: Routes = [
     path: 'payment',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./features/payment/payment-view.component').then((m) => m.PaymentViewComponent),
+      import('./features/payment/pagar-view/pagar-view.component').then(
+        (m) => m.PagarViewComponent,
+      ),
   },
   {
     path: 'pagar',

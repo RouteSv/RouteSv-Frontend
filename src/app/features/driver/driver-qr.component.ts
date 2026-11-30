@@ -1,100 +1,132 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
+import { CurrencyPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { toDataURL } from 'qrcode';
-import { environment } from '../../../environments/environment';
+import { firstValueFrom } from 'rxjs';
+import {
+  DriverService,
+  type DriverQr,
+  type DriverRouteOption,
+} from '../../core/services/driver.service';
+import { FileSaveService } from '../../core/services/file-save.service';
+import { buildQrPdf } from '../../core/utils/qr-pdf';
 
-interface Ride {
-  id: string;
-  expiresAt: string;
-  unitNumber: string;
-  route: { code: string; name: string };
-  qrContent: string;
-}
-interface RouteOption { id: string; code: string; name: string }
-
+/**
+ * Pantalla Pagar del conductor: su QR fijo de cobro (no vence, uno por cuenta)
+ * y el botón para descargarlo en PDF e imprimirlo.
+ */
 @Component({
   selector: 'app-driver-qr',
-  standalone: true,
-  imports: [FormsModule],
-  template: `
-    <div class="p-4 max-w-md mx-auto space-y-4">
-      <h1 class="text-2xl font-bold">Conductor</h1>
-      @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
-      <select class="select select-bordered w-full" [(ngModel)]="routeId">
-        <option value="" disabled>¿Qué ruta manejas?</option>
-        @for (r of routes(); track r.id) {
-          <option [value]="r.id">Ruta {{ r.code }} · {{ r.name }}</option>
-        }
-      </select>
-      <button class="btn btn-primary w-full" [disabled]="busy()" (click)="start()">
-        Iniciar nuevo viaje
-      </button>
-      @if (ride(); as r) {
-        <div class="card bg-base-100 shadow p-4 items-center text-center">
-          <p class="font-semibold">Ruta {{ r.route.code }} · Unidad {{ r.unitNumber }}</p>
-          @if (qr()) { <img [src]="qr()" alt="QR de cobro del viaje" class="w-64 h-64" /> }
-          <p class="text-sm">Vence en {{ left() }}</p>
-        </div>
-      } @else {
-        <p class="text-sm text-gray-500">No hay viaje activo.</p>
-      }
-    </div>
-  `,
+  imports: [CurrencyPipe],
+  templateUrl: './driver-qr.component.html',
 })
 export class DriverQrComponent {
-  private http = inject(HttpClient);
-  private api = environment.apiUrl;
-  routes = signal<RouteOption[]>([]);
-  ride = signal<Ride | null>(null);
-  qr = signal('');
-  left = signal('');
-  error = signal('');
-  busy = signal(false);
-  routeId = '';
+  private readonly router = inject(Router);
+  private readonly driver = inject(DriverService);
+  private readonly files = inject(FileSaveService);
+
+  readonly loading = signal(true);
+  readonly busy = signal(false);
+  readonly error = signal('');
+  readonly notice = signal('');
+  readonly qr = signal<DriverQr | null>(null);
+  readonly qrImage = signal('');
+  readonly routes = signal<DriverRouteOption[]>([]);
+  readonly selectedRoute = signal('');
+  readonly canChangeRoute = computed(
+    () => !!this.selectedRoute() && this.selectedRoute() !== this.qr()?.route.id,
+  );
 
   constructor() {
-    try {
-      this.routeId = JSON.parse(localStorage.getItem('routesv_user') ?? '{}').routeId ?? '';
-    } catch { /* sin usuario guardado */ }
-    this.http.get<unknown>(`${this.api}/routes`).subscribe((res) => {
-      const r = res as { data?: unknown; items?: unknown };
-      this.routes.set((Array.isArray(res) ? res : (r.data ?? r.items ?? [])) as RouteOption[]);
-    });
-    this.http.get<Ride | null>(`${this.api}/rides/current`).subscribe({
-      next: (ride) => this.show(ride),
-      error: (e: HttpErrorResponse) => this.fail(e),
-    });
-    const t = setInterval(() => this.tick(), 1000);
-    inject(DestroyRef).onDestroy(() => clearInterval(t));
+    void this.load();
   }
 
-  start(): void {
+  async load(): Promise<void> {
+    this.loading.set(true);
+    this.error.set('');
+    try {
+      const [routes, qr] = await Promise.all([
+        firstValueFrom(this.driver.getRoutes()),
+        firstValueFrom(this.driver.getQr()),
+      ]);
+      this.routes.set(routes);
+      await this.show(qr);
+    } catch (error) {
+      this.fail(error);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  onRouteChange(event: Event): void {
+    this.selectedRoute.set((event.target as HTMLSelectElement).value);
+  }
+
+  async useRoute(): Promise<void> {
+    const routeId = this.selectedRoute();
+    if (!routeId || this.busy()) return;
     this.busy.set(true);
     this.error.set('');
-    this.http.post<Ride>(`${this.api}/rides`, this.routeId ? { routeId: this.routeId } : {}).subscribe({
-      next: (ride) => { this.busy.set(false); this.show(ride); },
-      error: (e: HttpErrorResponse) => { this.busy.set(false); this.fail(e); },
-    });
+    this.notice.set('');
+    try {
+      await this.show(await firstValueFrom(this.driver.setRoute(routeId)));
+    } catch (error) {
+      this.fail(error);
+    } finally {
+      this.busy.set(false);
+    }
   }
 
-  private async show(ride: Ride | null) {
-    this.ride.set(ride);
-    this.qr.set(ride ? await toDataURL(ride.qrContent, { width: 280 }) : '');
-    this.tick();
+  async downloadPdf(): Promise<void> {
+    const qr = this.qr();
+    if (!qr || this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    this.notice.set('');
+    try {
+      const pdf = buildQrPdf({
+        qrContent: qr.qrContent,
+        routeCode: qr.route.code,
+        unitNumber: qr.unitNumber,
+        driverName: qr.driverName,
+        fare: qr.fare,
+        qrId: qr.id,
+      });
+      await this.files.savePdf(pdf, `routesv-qr-ruta-${safeName(qr.route.code)}.pdf`);
+      this.notice.set('PDF listo.');
+    } catch {
+      this.error.set('No se pudo crear el PDF. Intenta de nuevo.');
+    } finally {
+      this.busy.set(false);
+    }
   }
 
-  private tick(): void {
-    const r = this.ride();
-    if (!r) return;
-    const ms = new Date(r.expiresAt).getTime() - Date.now();
-    if (ms <= 0) { this.ride.set(null); this.qr.set(''); return; }
-    const m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000);
-    this.left.set(`${m}:${String(s).padStart(2, '0')}`);
+  goBack(): void {
+    void this.router.navigate(['/home']);
   }
 
-  private fail(e: HttpErrorResponse): void {
-    const msg = e.error?.message;
-    this.error.set(e.status === 403 ? 'Esta cuenta no es de conductor.' : (Array.isArray(msg) ? msg[0] : msg) || 'Error de conexión.');
+  private async show(qr: DriverQr | null): Promise<void> {
+    this.qr.set(qr);
+    this.selectedRoute.set(qr?.route.id ?? '');
+    this.qrImage.set(qr ? await toDataURL(qr.qrContent, { width: 320, margin: 2 }) : '');
   }
+
+  private fail(error: unknown): void {
+    if (!(error instanceof HttpErrorResponse)) {
+      this.error.set('Ocurrió un error. Intenta de nuevo.');
+      return;
+    }
+    const msg: unknown = error.error?.message;
+    this.error.set(
+      error.status === 403
+        ? 'Esta cuenta no es de conductor.'
+        : (Array.isArray(msg) ? String(msg[0]) : typeof msg === 'string' ? msg : '') ||
+            'Error de conexión. Revisa tu internet.',
+    );
+  }
+}
+
+function safeName(value: string): string {
+  return value.replace(/[^A-Za-z0-9-]/g, '') || 'qr';
 }
