@@ -1,10 +1,16 @@
 import { Injectable } from '@angular/core';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+/** Plugin propio de la app de Android (PdfSharePlugin.java): guarda el PDF y abre Compartir. */
+interface PdfSharePlugin {
+  share(options: { data: string; fileName: string }): Promise<void>;
+}
+
+const PdfShare = registerPlugin<PdfSharePlugin>('PdfShare');
 
 /**
  * Guarda un archivo generado en la app. En el navegador lo descarga; en la app
- * de Android lo deja en la caché y abre el menú de compartir para guardarlo en
- * Archivos, Drive, WhatsApp, etc.
+ * de Android abre el menú de compartir para guardarlo en Archivos, Drive, WhatsApp, etc.
  */
 @Injectable({ providedIn: 'root' })
 export class FileSaveService {
@@ -12,7 +18,7 @@ export class FileSaveService {
 
   async savePdf(bytes: Uint8Array, fileName: string): Promise<void> {
     if (this.isNative) {
-      await this.shareNative(bytes, fileName);
+      await PdfShare.share({ data: toBase64(bytes), fileName });
       return;
     }
     const blob = new Blob([bytes.slice().buffer], { type: 'application/pdf' });
@@ -24,22 +30,6 @@ export class FileSaveService {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  private async shareNative(bytes: Uint8Array, fileName: string): Promise<void> {
-    const { Directory, Filesystem } = await import('@capacitor/filesystem');
-    const { Share } = await import('@capacitor/share');
-    const { uri } = await Filesystem.writeFile({
-      path: fileName,
-      data: toBase64(bytes),
-      directory: Directory.Cache,
-    });
-    try {
-      await Share.share({ title: fileName, files: [uri], dialogTitle: 'Guardar el PDF' });
-    } catch (error) {
-      // Cerrar el menú de compartir no es un error
-      if (!/cancel/i.test(String((error as Error)?.message ?? error))) throw error;
-    }
   }
 }
 
