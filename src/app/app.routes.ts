@@ -94,6 +94,12 @@ export const routes: Routes = [
       import('./features/profile/terms/terms-view.component').then((m) => m.TermsViewComponent),
   },
   {
+    path: 'conductor',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/driver/driver-qr.component').then((m) => m.DriverQrComponent),
+  },
+  {
     path: '**',
     redirectTo: 'auth/login',
   },
