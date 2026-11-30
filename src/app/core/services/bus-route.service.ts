@@ -4,6 +4,7 @@ import { Observable, catchError, finalize, forkJoin, map, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { RouteDetail, RouteProximityResult, RouteSummary } from '../models/route.model';
 import { AuthService } from './auth.service';
+import { searchRoutes } from '../utils/route-search';
 
 @Injectable({
   providedIn: 'root',
@@ -113,14 +114,7 @@ export class BusRouteService {
   }
 
   searchRoutes(query: string): RouteSummary[] {
-    const normalizedQuery = query.toLowerCase().trim();
-    if (!normalizedQuery) return this.routes();
-
-    return this.routes().filter(
-      (route) =>
-        route.code.toLowerCase().includes(normalizedQuery) ||
-        route.name.toLowerCase().includes(normalizedQuery),
-    );
+    return searchRoutes(this.routes(), query);
   }
 
   getNearbyRoutes(

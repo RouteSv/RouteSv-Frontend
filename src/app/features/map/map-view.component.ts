@@ -33,6 +33,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   private map: L.Map | undefined;
   private routeLayer = L.layerGroup();
   private locationLayer = L.layerGroup();
+  /** Paradas de la ruta elegida (encima del recorrido). */
+  private stopLayer = L.layerGroup();
   private baseLayer: L.TileLayer | undefined;
   private hasSwitchedTileProvider = false;
   private userLocation: GeoPoint | null = null;
@@ -74,6 +76,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   });
   readonly hasMoreExploreRoutes = computed(
     () => this.exploreRoutes().length > this.visibleExploreRoutes().length,
+  );
+  /** Se cierra al elegir un resultado y vuelve a abrirse al escribir. */
+  readonly searchDismissed = signal(false);
+  /** Las sugerencias no tapan el panel cuando está abierto del todo. */
+  readonly showSearchPanel = computed(
+    () => !!this.searchQuery().trim() && !this.searchDismissed() && !this.isSheetExpanded(),
   );
   readonly searchResults = computed(() => {
     const query = this.searchQuery().trim();
@@ -134,10 +142,21 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.map?.remove();
     this.routeLayer.clearLayers();
     this.locationLayer.clearLayers();
+    this.stopLayer.clearLayers();
   }
 
   onSearchInput(): void {
     this.searchQuery.set(this.searchControl.value);
+    this.searchDismissed.set(false);
+    // Si el panel está abierto, se baja para que se vean las sugerencias
+    if (this.isSheetExpanded() && this.searchControl.value.trim()) {
+      this.isSheetExpanded.set(false);
+      this.scheduleRouteFrame();
+    }
+  }
+
+  closeSearchPanel(): void {
+    this.searchDismissed.set(true);
   }
 
   onPanelTransitionEnd(event: TransitionEvent): void {
@@ -148,6 +167,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   selectSearchResult(route: RouteSummary): void {
     this.searchControl.setValue(route.code);
     this.searchQuery.set(route.code);
+    this.searchDismissed.set(true);
+    this.mapSearchInput()?.nativeElement.blur();
     this.busRouteService.selectRoute(route);
     this.loadSelectedRoute(route);
   }
@@ -267,6 +288,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     this.routeLayer.addTo(this.map);
     this.locationLayer.addTo(this.map);
+    this.stopLayer.addTo(this.map);
+    // Tocar el mapa cierra las sugerencias de búsqueda
+    this.map.on('click', () => this.closeSearchPanel());
   }
 
   private observePanelSize(): void {
@@ -382,6 +406,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     this.map.invalidateSize({ pan: false });
     this.routeLayer.clearLayers();
+    this.stopLayer.clearLayers();
     const bounds = L.latLngBounds([]);
     let drawnSegments = 0;
     const drawSegments = (segments: GeoPoint[][], dashed: boolean) => {
@@ -408,6 +433,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     drawSegments(detail.outbound, false);
     drawSegments(detail.inbound, true);
+    this.drawStops(detail);
 
     if (drawnSegments === 0 || !bounds.isValid()) {
       this.errorMessage.set('La ruta no contiene un recorrido dibujable.');
@@ -416,6 +442,25 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     this.selectedRouteBounds = bounds;
     this.fitSelectedRoute();
+  }
+
+  /** Paradas de los dos sentidos; si una se repite en el mismo lugar, se dibuja una vez. */
+  private drawStops(detail: RouteDetail): void {
+    const seen = new Set<string>();
+    for (const stop of [...(detail.stops?.ida ?? []), ...(detail.stops?.regreso ?? [])]) {
+      const key = `${stop.name}|${stop.lat.toFixed(4)}|${stop.lng.toFixed(4)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      L.circleMarker([stop.lat, stop.lng], {
+        radius: 5,
+        color: '#0A2D69',
+        weight: 2,
+        fillColor: '#ffffff',
+        fillOpacity: 1,
+      })
+        .bindTooltip(/^parada\b/i.test(stop.name) ? stop.name : `Parada: ${stop.name}`)
+        .addTo(this.stopLayer);
+    }
   }
 
   private scheduleRouteFrame(): void {

@@ -12,12 +12,13 @@
         #mapSearch
         [formControl]="searchControl"
         (input)="onSearchInput()"
-        placeholder="Busca una ruta por número o nombre"
+        (keydown.escape)="closeSearchPanel()"
+        placeholder="Busca una ruta: 88, micro 4, Hospital…"
         aria-label="Buscar rutas"
         class="w-full bg-white shadow-md text-gray-800 rounded-full py-3.5 pl-12 pr-4 outline-none focus:ring-2 focus:ring-[#0e2245] text-sm"
       />
 
-      @if (searchResults().length > 0) {
+      @if (showSearchPanel() && searchResults().length > 0) {
         <div
           class="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden z-40"
         >
@@ -35,11 +36,12 @@
             </button>
           }
         </div>
-      } @else if (searchQuery().trim() && !errorMessage()) {
+      } @else if (showSearchPanel() && !errorMessage()) {
         <p
           class="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-lg border border-gray-100 p-4 text-sm text-gray-600 z-40"
         >
-          No encontramos una ruta con esa búsqueda.
+          No encontramos una ruta con esa búsqueda. Prueba con el número (88, 90-B) o un lugar del
+          recorrido.
         </p>
       }
     </div>

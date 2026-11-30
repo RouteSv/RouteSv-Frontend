@@ -19,12 +19,19 @@ export interface RouteSummary {
   isSaved?: boolean;
 }
 
+/** Una parada de la ruta. */
+export interface RouteStop extends GeoPoint {
+  name: string;
+}
+
 /** Datos completos disponibles en GET /api/routes/:id. */
 export interface RouteDetail extends RouteSummary {
   description: string;
   outbound: GeoPoint[][];
   inbound: GeoPoint[][];
   source: string;
+  /** Paradas de cada sentido, en el orden en que pasa el bus. */
+  stops?: { ida: RouteStop[]; regreso: RouteStop[] };
 }
 
 /** Datos disponibles en GET /api/routes/nearby. */

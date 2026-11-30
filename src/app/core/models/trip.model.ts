@@ -32,6 +32,10 @@ export interface BusLeg {
   direction: 'ida' | 'regreso';
   board: GeoPoint;
   alight: GeoPoint;
+  /** Nombre de la parada donde sube (null si no hay una cerca). */
+  boardStop?: string | null;
+  /** Nombre de la parada donde baja. */
+  alightStop?: string | null;
   distanceMeters: number;
   minutes: number;
   path: GeoPoint[];

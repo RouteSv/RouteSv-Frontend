@@ -39,6 +39,19 @@
             Simular pago
           </button>
         }
+        @if (checkoutReady() && config()?.mode === 'sandbox' && !approvedOrder()) {
+          <div
+            class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900"
+            role="note"
+            data-testid="paypal-sandbox-note"
+          >
+            <p class="font-semibold">PayPal de pruebas (sandbox)</p>
+            <p class="mt-1">
+              No crees una cuenta ni uses una tarjeta real: inicia sesión con la cuenta de prueba
+              de PayPal que te comparte el equipo de RouteSV. Ningún cobro es real.
+            </p>
+          </div>
+        }
         @if (isNativeApp && checkoutReady() && config()?.mode !== 'mock' && !approvedOrder()) {
           <button
             type="button"

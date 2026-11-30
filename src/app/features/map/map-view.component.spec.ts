@@ -101,6 +101,39 @@ describe('MapViewComponent', () => {
     expect(busRouteService.getRouteDetail).toHaveBeenCalledWith(route.id);
   });
 
+  it('cierra las sugerencias al elegir una y no las muestra con el panel abierto', () => {
+    const component = TestBed.createComponent(MapViewComponent).componentInstance;
+    const type = (text: string) => {
+      component.searchControl.setValue(text);
+      component.onSearchInput();
+    };
+
+    type('88');
+    expect(component.showSearchPanel()).toBe(true);
+
+    component.selectSearchResult(route);
+    expect(component.searchQuery()).toBe('88-A');
+    expect(component.showSearchPanel()).toBe(false);
+
+    type('88-');
+    expect(component.showSearchPanel()).toBe(true);
+
+    // Panel abierto del todo: las sugerencias se esconden; al bajarlo vuelven
+    component.isSheetExpanded.set(true);
+    expect(component.showSearchPanel()).toBe(false);
+    component.isSheetExpanded.set(false);
+    expect(component.showSearchPanel()).toBe(true);
+
+    // Escribir con el panel abierto lo baja para ver las sugerencias
+    component.isSheetExpanded.set(true);
+    type('88-A');
+    expect(component.isSheetExpanded()).toBe(false);
+    expect(component.showSearchPanel()).toBe(true);
+
+    component.closeSearchPanel();
+    expect(component.showSearchPanel()).toBe(false);
+  });
+
   it('permite seleccionar una ruta desde el listado de exploración', () => {
     const otherRoute = { ...route, id: 'bus-12', code: '12', priority: false };
     busRouteService.routes.set([route, otherRoute]);

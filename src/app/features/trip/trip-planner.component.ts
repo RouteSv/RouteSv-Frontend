@@ -305,14 +305,21 @@ export class TripPlannerComponent implements AfterViewInit, OnDestroy {
     const leg = option.legs[index];
     if (leg.mode === 'bus') {
       const kind = leg.route.type === 'MICROBUS' ? 'microbús' : 'bus';
-      return `Toma la ruta ${leg.route.code} (${kind}), sentido ${leg.direction}, y bájate después de ${formatDistance(leg.distanceMeters)}`;
+      const take = `Toma la ruta ${leg.route.code} (${kind}), sentido ${leg.direction}`;
+      return leg.alightStop
+        ? `${take}, y bájate en ${stopLabel(leg.alightStop)} (${formatDistance(leg.distanceMeters)})`
+        : `${take}, y bájate después de ${formatDistance(leg.distanceMeters)}`;
     }
     if (option.type === 'walk') return `Está cerca: camina ${formatDistance(leg.distanceMeters)}`;
-    if (index === 0) return `Camina ${formatDistance(leg.distanceMeters)} hasta el recorrido`;
-    if (index === option.legs.length - 1) {
-      return `Camina ${formatDistance(leg.distanceMeters)} hasta tu destino`;
-    }
-    return `Camina ${formatDistance(leg.distanceMeters)} para cambiar de ruta`;
+    const next = option.legs[index + 1];
+    const nextStop = next?.mode === 'bus' ? next.boardStop : null;
+    const walk = `Camina ${formatDistance(leg.distanceMeters)}`;
+    if (index === 0)
+      return nextStop ? `${walk} hasta ${stopLabel(nextStop)}` : `${walk} hasta el recorrido`;
+    if (index === option.legs.length - 1) return `${walk} hasta tu destino`;
+    return nextStop
+      ? `${walk} hasta ${stopLabel(nextStop)} para cambiar de ruta`
+      : `${walk} para cambiar de ruta`;
   }
 
   legIcon(leg: TripLeg): string {
@@ -453,12 +460,16 @@ export class TripPlannerComponent implements AfterViewInit, OnDestroy {
         const points = leg.path.map((p) => [p.lat, p.lng] as L.LatLngExpression);
         L.polyline(points, { color: NAVY, weight: 9, opacity: 0.9 }).addTo(this.tripLayer);
         L.polyline(points, { color: leg.route.color, weight: 6 }).addTo(this.tripLayer);
-        stopMarker(leg.board, leg.route.color, `Sube a la ruta ${leg.route.code}`).addTo(
+        const boardAt = leg.boardStop ? ` en ${stopLabel(leg.boardStop)}` : '';
+        const alightAt = leg.alightStop ? ` en ${stopLabel(leg.alightStop)}` : '';
+        stopMarker(leg.board, leg.route.color, `Sube a la ruta ${leg.route.code}${boardAt}`).addTo(
           this.tripLayer,
         );
-        stopMarker(leg.alight, leg.route.color, `Bájate de la ruta ${leg.route.code}`).addTo(
-          this.tripLayer,
-        );
+        stopMarker(
+          leg.alight,
+          leg.route.color,
+          `Bájate de la ruta ${leg.route.code}${alightAt}`,
+        ).addTo(this.tripLayer);
       }
     }
     this.fitTrip();
@@ -506,6 +517,13 @@ function pointMarker(point: GeoPoint, color: string, label: string): L.CircleMar
     fillColor: color,
     fillOpacity: 1,
   }).bindTooltip(label);
+}
+
+/** "la parada Parque El Niño"; si el nombre ya dice "Parada ...", se deja así. */
+export function stopLabel(name: string): string {
+  return /^parada\b/i.test(name)
+    ? `la ${name.charAt(0).toLowerCase()}${name.slice(1)}`
+    : `la parada ${name}`;
 }
 
 function stopMarker(point: GeoPoint, color: string, label: string): L.CircleMarker {
