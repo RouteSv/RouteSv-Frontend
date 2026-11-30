@@ -52,12 +52,20 @@ export class PaymentService {
     }
   }
 
-  createPayPalOrder(unit: BusUnitQRData) {
-    return this.http.post<{ orderId: string }>(`${this.apiUrl}/paypal/create-order`, {
-      busId: unit.busId,
-      amount: unit.fare,
-      ...(unit.rideId && { rideId: unit.rideId }),
-    });
+  /**
+   * Crea la orden de PayPal. Con `returnTo: 'app'` PayPal regresa a la app de Android
+   * (routesv://pago) en vez de a la página web, y la respuesta trae el link para aprobar.
+   */
+  createPayPalOrder(unit: BusUnitQRData, returnTo?: 'web' | 'app') {
+    return this.http.post<{ orderId: string; approveUrl?: string }>(
+      `${this.apiUrl}/paypal/create-order`,
+      {
+        busId: unit.busId,
+        amount: unit.fare,
+        ...(unit.rideId && { rideId: unit.rideId }),
+        ...(returnTo && { returnTo }),
+      },
+    );
   }
 
   capturePayPalOrder(orderId: string, unit: BusUnitQRData) {

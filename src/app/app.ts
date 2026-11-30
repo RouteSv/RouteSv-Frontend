@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
+import { NativeAppService } from './core/services/native-app.service';
 import { BottomNavComponent } from './layout/bottom-nav/bottom-nav.component';
 
 @Component({
@@ -14,6 +15,11 @@ export class App {
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   readonly title = signal('RouteSv');
+
+  constructor() {
+    // En la app de Android: botón Atrás, links routesv:// y pantalla de inicio
+    inject(NativeAppService).start();
+  }
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(

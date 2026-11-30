@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">RouteSV</string>
+    <string name="title_activity_main">RouteSV</string>
+    <string name="package_name">sv.routesv.app</string>
+    <string name="custom_url_scheme">sv.routesv.app</string>
+</resources>

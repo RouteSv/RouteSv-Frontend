@@ -39,6 +39,17 @@
             Simular pago
           </button>
         }
+        @if (isNativeApp && checkoutReady() && config()?.mode !== 'mock' && !approvedOrder()) {
+          <button
+            type="button"
+            (click)="payInPayPal()"
+            [disabled]="busy() || waitingPayPal()"
+            class="btn btn-warning w-full"
+          >
+            <span class="icon-[mdi--paypal] text-xl" aria-hidden="true"></span>
+            {{ waitingPayPal() ? 'Esperando a PayPal…' : 'Pagar con PayPal' }}
+          </button>
+        }
         <div #paypalContainer [hidden]="!!approvedOrder() || !!ticket()"></div>
         @if (approvedOrder()) {
           <button
@@ -62,7 +73,7 @@
         <button
           type="button"
           (click)="scanAnother()"
-          [disabled]="busy()"
+          [disabled]="busy() || waitingPayPal()"
           class="btn btn-outline w-full"
         >
           Escanear otra unidad
