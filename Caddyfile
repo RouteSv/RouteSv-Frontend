@@ -2,6 +2,13 @@
 :{$PORT:8080} {
 	root * /srv
 	encode gzip
+	# js/css llevan hash en el nombre: se pueden cachear para siempre
+	@static path *.js *.css
+	header @static Cache-Control "public, max-age=31536000, immutable"
+	# Todo lo demás (index.html y rutas de Angular) se revalida siempre,
+	# para que un deploy nuevo no quede tapado por un index.html viejo en cache
+	@page not path *.js *.css
+	header @page Cache-Control "no-cache"
 	# Rutas de Angular (/profile, /routes, ...): si no es un archivo, devuelve index.html
 	try_files {path} /index.html
 	file_server
