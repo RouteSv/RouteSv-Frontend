@@ -7,6 +7,7 @@ export interface User {
   fullName?: string; // alias compatible
   phoneNumber?: string | null;
   role: UserRole;
+  routeId?: string | null;
   createdAt?: string | Date;
 }
 
@@ -24,6 +25,8 @@ export interface RegisterData {
   name: string;
   email: string;
   password: string;
+  role?: 'PASSENGER' | 'DRIVER';
+  routeId?: string;
 }
 
 /** Datos que se pueden editar del perfil (PATCH /auth/me). `null` borra el teléfono. */

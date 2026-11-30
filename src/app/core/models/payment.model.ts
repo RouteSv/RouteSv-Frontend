@@ -10,6 +10,8 @@ export interface PaymentConfig {
 }
 
 export interface BusUnitQRData {
+  rideId?: string;
+  expiresAt?: string;
   busId: string;
   routeCode: string; // Ej: "42B"
   unitNumber: string; // Ej: "MB-14"

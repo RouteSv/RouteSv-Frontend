@@ -1,4 +1,5 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 import { NgOptimizedImage } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import {
@@ -36,6 +37,7 @@ export class RegisterComponent {
 
   readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
 
+  readonly routes = signal<{ id: string; code: string; name: string }[]>([]);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly showPassword = signal(false);
@@ -59,6 +61,8 @@ export class RegisterComponent {
         nonNullable: true,
         validators: [Validators.required],
       }),
+      isDriver: new FormControl(false, { nonNullable: true }),
+      routeId: new FormControl('', { nonNullable: true }),
       acceptTerms: new FormControl(false, {
         nonNullable: true,
         validators: [Validators.requiredTrue],
@@ -135,6 +139,24 @@ export class RegisterComponent {
     this.showConfirmPassword.update((visible) => !visible);
   }
 
+  constructor() {
+    this.loadRoutes();
+  }
+
+  private loadRoutes(): void {
+    inject(HttpClient)
+      .get<unknown>(`${environment.apiUrl}/routes`)
+      .subscribe((res) => {
+        const r = res as { data?: unknown; items?: unknown };
+        const list = (Array.isArray(res) ? res : (r.data ?? r.items ?? [])) as {
+          id: string;
+          code: string;
+          name: string;
+        }[];
+        this.routes.set(list);
+      });
+  }
+
   onSubmit(): void {
     this.errorMessage.set(null);
 
@@ -143,13 +165,20 @@ export class RegisterComponent {
       return;
     }
 
-    const { name, email, password } = this.registerForm.getRawValue();
+    const { name, email, password, isDriver, routeId } = this.registerForm.getRawValue();
+    if (isDriver && !routeId) {
+      this.errorMessage.set('Elige la ruta que manejas.');
+      return;
+    }
     this.isLoading.set(true);
 
-    this.authService.register({ name, email, password }).subscribe({
+    const data = isDriver
+      ? { name, email, password, role: 'DRIVER' as const, routeId }
+      : { name, email, password };
+    this.authService.register(data).subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.router.navigateByUrl(this.returnUrl || '/home');
+        this.router.navigateByUrl(isDriver ? '/conductor' : this.returnUrl || '/home');
       },
       error: (error: HttpErrorResponse) => {
         this.isLoading.set(false);

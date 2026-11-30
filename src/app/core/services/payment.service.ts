@@ -39,7 +39,10 @@ export class PaymentService {
           unitNumber: typeof data.unitNumber === 'string' ? data.unitNumber : 'N/A',
           driverName: typeof data.driverName === 'string' ? data.driverName : undefined,
           fare: data.fare,
+          ...(typeof data.rideId === 'string' && { rideId: data.rideId }),
+          ...(typeof data.expiresAt === 'string' && { expiresAt: data.expiresAt }),
         };
+        if (unit.expiresAt && new Date(unit.expiresAt).getTime() < Date.now()) return null;
         this.currentScannedUnit.set(unit);
         return unit;
       }
@@ -53,6 +56,7 @@ export class PaymentService {
     return this.http.post<{ orderId: string }>(`${this.apiUrl}/paypal/create-order`, {
       busId: unit.busId,
       amount: unit.fare,
+      ...(unit.rideId && { rideId: unit.rideId }),
     });
   }
 

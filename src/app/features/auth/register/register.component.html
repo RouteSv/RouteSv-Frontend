@@ -165,6 +165,19 @@
         }
       </div>
 
+      <label class="flex items-center gap-3 text-sm">
+        <input type="checkbox" formControlName="isDriver" class="h-4 w-4" />
+        Soy conductor
+      </label>
+      @if (registerForm.controls.isDriver.value) {
+        <select formControlName="routeId" class="select select-bordered w-full">
+          <option value="" disabled>¿Qué ruta manejas?</option>
+          @for (r of routes(); track r.id) {
+            <option [value]="r.id">Ruta {{ r.code }} · {{ r.name }}</option>
+          }
+        </select>
+      }
+
       <p class="text-xs text-gray-500 leading-relaxed">
         Al crear tu cuenta podrás acceder a funciones personalizadas como rutas sugeridas y
         ubicación en el mapa.
