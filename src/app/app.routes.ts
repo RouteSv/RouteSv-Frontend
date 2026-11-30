@@ -37,6 +37,11 @@ export const routes: Routes = [
       import('./features/map/map-view.component').then((m) => m.MapViewComponent),
   },
   {
+    path: 'viaje',
+    loadComponent: () =>
+      import('./features/trip/trip-planner.component').then((m) => m.TripPlannerComponent),
+  },
+  {
     path: 'routes',
     loadComponent: () =>
       import('./features/routes/routes-view.component').then((m) => m.RoutesViewComponent),

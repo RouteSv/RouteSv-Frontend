@@ -35,4 +35,12 @@ describe('NativeAppService', () => {
       orderId: null,
     });
   });
+
+  it('los manejadores del botón Atrás se registran y se quitan', () => {
+    const handler = vi.fn(() => true);
+    const remove = service.onBack(handler);
+    expect((service as unknown as { backHandlers: unknown[] }).backHandlers).toContain(handler);
+    remove();
+    expect((service as unknown as { backHandlers: unknown[] }).backHandlers).not.toContain(handler);
+  });
 });

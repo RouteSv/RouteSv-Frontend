@@ -38,6 +38,20 @@ export class NativeAppService {
   readonly browserClosed = new Subject<void>();
 
   private started = false;
+  /** Pantallas que quieren usar el botón Atrás primero (ej. cerrar un panel abierto). */
+  private readonly backHandlers: (() => boolean)[] = [];
+
+  /**
+   * Registra una función para el botón Atrás de Android. Si devuelve true, ya lo usó y no
+   * se navega hacia atrás. Devuelve la función para quitarla.
+   */
+  onBack(handler: () => boolean): () => void {
+    this.backHandlers.push(handler);
+    return () => {
+      const index = this.backHandlers.indexOf(handler);
+      if (index >= 0) this.backHandlers.splice(index, 1);
+    };
+  }
 
   start(): void {
     if (!this.isNative || this.started) return;
@@ -45,6 +59,9 @@ export class NativeAppService {
 
     void App.addListener('backButton', ({ canGoBack }) =>
       this.zone.run(() => {
+        for (const handler of [...this.backHandlers].reverse()) {
+          if (handler()) return;
+        }
         const path = this.router.url.split('?')[0];
         if (!canGoBack || ROOT_PATHS.includes(path)) {
           void App.exitApp();

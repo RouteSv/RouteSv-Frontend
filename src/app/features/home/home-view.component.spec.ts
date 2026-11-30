@@ -61,34 +61,24 @@ describe('HomeViewComponent', () => {
     });
   });
 
-  it('conserva la búsqueda y la envía al mapa como query param', () => {
+  it('abre el planificador de viaje con lo que se escribió como destino', () => {
     const component = TestBed.createComponent(HomeViewComponent).componentInstance;
 
-    component.onSearchChange('88-A');
+    component.onSearchChange('Metrocentro');
     component.goToMap();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/map'], {
-      queryParams: {
-        q: '88-A',
-        mode: 'search',
-        panel: 'collapsed',
-        focus: 'search',
-      },
+    expect(router.navigate).toHaveBeenCalledWith(['/viaje'], {
+      queryParams: { q: 'Metrocentro', focus: 'destino' },
     });
   });
 
-  it('abre el mapa expandido aunque la búsqueda esté vacía', () => {
+  it('abre el planificador en el destino aunque no se haya escrito nada', () => {
     const component = TestBed.createComponent(HomeViewComponent).componentInstance;
 
     component.goToMap();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/map'], {
-      queryParams: {
-        q: null,
-        mode: 'search',
-        panel: 'collapsed',
-        focus: 'search',
-      },
+    expect(router.navigate).toHaveBeenCalledWith(['/viaje'], {
+      queryParams: { q: null, focus: 'destino' },
     });
   });
 

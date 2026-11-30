@@ -10,11 +10,10 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Geolocation } from '@capacitor/geolocation';
 import * as L from 'leaflet';
 import { AuthService } from '../../core/services/auth.service';
 import { BusRouteService } from '../../core/services/bus-route.service';
-import { NativeAppService } from '../../core/services/native-app.service';
+import { LocationError, LocationService } from '../../core/services/location.service';
 import { GeoPoint, RouteDetail, RouteSummary } from '../../core/models/route.model';
 import { RouteCardComponent } from '../../shared/components/route-card/route-card.component';
 
@@ -30,7 +29,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
   private readonly busRouteService = inject(BusRouteService);
-  private readonly nativeApp = inject(NativeAppService);
+  private readonly locationService = inject(LocationService);
   private map: L.Map | undefined;
   private routeLayer = L.layerGroup();
   private locationLayer = L.layerGroup();
@@ -201,52 +200,19 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       this.router.navigate(['/auth/login'], { queryParams: { returnUrl: '/map' } });
       return;
     }
-
-    if (this.nativeApp.isNative) {
-      void this.requestNativeLocation();
-      return;
-    }
-
-    if (!navigator.geolocation) {
-      this.locationMessage.set('Tu navegador no permite acceder a la ubicación.');
-      return;
-    }
-
-    this.isLocating.set(true);
-    this.locationMessage.set(null);
-    navigator.geolocation.getCurrentPosition(
-      (position) =>
-        this.onLocationFound({
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        }),
-      (error) => {
-        this.isLocating.set(false);
-        this.locationMessage.set(this.getLocationErrorMessage(error.code));
-      },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
-    );
-  }
-
-  /**
-   * App de Android: el plugin pide el permiso de ubicación con el diálogo del sistema y,
-   * si el GPS está apagado, Android ofrece encenderlo.
-   */
-  private async requestNativeLocation(): Promise<void> {
     if (this.isLocating()) return;
+
     this.isLocating.set(true);
     this.locationMessage.set(null);
-    try {
-      const position = await Geolocation.getCurrentPosition({
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 60000,
-      });
-      this.onLocationFound({ lat: position.coords.latitude, lng: position.coords.longitude });
-    } catch (error) {
-      this.isLocating.set(false);
-      this.locationMessage.set(this.getNativeLocationErrorMessage(error));
-    }
+    this.locationService.current().then(
+      (location) => this.onLocationFound(location),
+      (error: unknown) => {
+        this.isLocating.set(false);
+        this.locationMessage.set(
+          error instanceof LocationError ? error.message : 'No se pudo obtener tu ubicación.',
+        );
+      },
+    );
   }
 
   private onLocationFound(location: GeoPoint): void {
@@ -487,26 +453,5 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   private focusSearchInput(): void {
     this.mapSearchInput()?.nativeElement.focus({ preventScroll: true });
-  }
-
-  /** Errores del plugin de ubicación de Capacitor (códigos OS-PLUG-GLOC-xxxx). */
-  private getNativeLocationErrorMessage(error: unknown): string {
-    const code = Number(/(\d{4})$/.exec((error as { code?: string } | null)?.code ?? '')?.[1]);
-    if (code === 3) {
-      return 'No concediste permiso para usar tu ubicación. Actívalo en Ajustes > Aplicaciones > RouteSV > Permisos.';
-    }
-    if (code === 7 || code === 17) {
-      return 'Activa la ubicación (GPS) de tu teléfono e intenta de nuevo.';
-    }
-    if (code === 9) return 'Necesitamos que actives la ubicación del teléfono para ubicarte.';
-    if (code === 10) return 'La solicitud de ubicación tardó demasiado. Intenta de nuevo.';
-    return 'No se pudo obtener tu ubicación.';
-  }
-
-  private getLocationErrorMessage(code: number): string {
-    if (code === 1) return 'No concediste permiso para usar tu ubicación.';
-    if (code === 2) return 'No se pudo determinar tu ubicación.';
-    if (code === 3) return 'La solicitud de ubicación tardó demasiado. Intenta de nuevo.';
-    return 'No se pudo obtener tu ubicación.';
   }
 }

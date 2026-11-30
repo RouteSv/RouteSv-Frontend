@@ -33,15 +33,11 @@ export class HomeViewComponent implements OnInit {
     this.searchQuery.set(query);
   }
 
+  /** La barra "¿A dónde vamos a ir hoy?" abre el planificador de viaje en el destino. */
   goToMap(): void {
     const query = this.searchQuery().trim();
-    this.router.navigate(['/map'], {
-      queryParams: {
-        q: query || null,
-        mode: 'search',
-        panel: 'collapsed',
-        focus: 'search',
-      },
+    this.router.navigate(['/viaje'], {
+      queryParams: { q: query || null, focus: 'destino' },
     });
   }
 

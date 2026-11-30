@@ -1,0 +1,432 @@
+<div class="relative w-full h-[calc(100dvh-85px)] overflow-hidden bg-gray-100 md:flex">
+  <!-- Mapa -->
+  <div class="absolute inset-0 md:relative md:inset-auto md:order-2 md:flex-1">
+    <div #tripMap class="absolute inset-0 z-0" aria-label="Mapa del viaje"></div>
+
+    @if (pickField(); as field) {
+      <div
+        class="pointer-events-none absolute left-1/2 top-1/2 z-[1000] -translate-x-1/2 -translate-y-full drop-shadow-lg"
+        aria-hidden="true"
+      >
+        <span
+          class="icon-[mdi--map-marker] text-5xl"
+          [style.color]="field === 'origin' ? '#16a34a' : '#dc2626'"
+        ></span>
+      </div>
+    }
+  </div>
+
+  <!-- Panel: arriba los campos y abajo los resultados (en escritorio, una columna) -->
+  <aside
+    #panel
+    class="pointer-events-none absolute inset-0 z-[1000] flex flex-col justify-between md:pointer-events-auto md:static md:order-1 md:w-[420px] md:shrink-0 md:justify-start md:overflow-y-auto md:border-r md:border-gray-200 md:bg-white"
+  >
+    <section
+      class="pointer-events-auto m-3 rounded-2xl bg-white p-3 shadow-lg md:m-0 md:rounded-none md:border-b md:border-gray-200 md:p-5 md:shadow-none"
+      aria-label="Origen y destino"
+    >
+      <div class="mb-2 flex items-center gap-2">
+        <button
+          type="button"
+          class="btn btn-circle btn-ghost btn-sm"
+          (click)="pickField() ? cancelPick() : activeField() ? closeSuggestions() : null"
+          [class.invisible]="!pickField() && !activeField()"
+          aria-label="Volver"
+        >
+          <span class="icon-[lucide--arrow-left] text-lg" aria-hidden="true"></span>
+        </button>
+        <h1 class="text-base font-extrabold text-[#0e2245]">¿A dónde vas?</h1>
+      </div>
+
+      <div class="flex items-stretch gap-2">
+        <div class="flex flex-col items-center py-3" aria-hidden="true">
+          <span class="h-3 w-3 rounded-full bg-green-600 ring-2 ring-green-200"></span>
+          <span class="my-1 w-0.5 flex-1 bg-gray-300"></span>
+          <span class="h-3 w-3 rounded-sm bg-red-600 ring-2 ring-red-200"></span>
+        </div>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-2">
+          <div class="relative">
+            <input
+              #originInput
+              type="text"
+              [formControl]="originText"
+              (focus)="focusField('origin')"
+              (input)="onType('origin')"
+              (keydown.enter)="chooseFirst()"
+              (keydown.escape)="closeSuggestions()"
+              placeholder="¿Dónde te recoge el bus?"
+              aria-label="Origen"
+              autocomplete="off"
+              class="w-full rounded-xl bg-gray-100 py-2.5 pl-3 pr-9 text-sm text-gray-900 outline-none focus:bg-white focus:ring-2 focus:ring-[#0e2245]"
+              [class.font-semibold]="!!origin()"
+            />
+            @if (origin() || originText.value) {
+              <button
+                type="button"
+                class="absolute right-1 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-gray-400 hover:text-gray-700"
+                (click)="clear('origin')"
+                aria-label="Borrar origen"
+              >
+                <span class="icon-[lucide--x] text-base" aria-hidden="true"></span>
+              </button>
+            }
+          </div>
+          <div class="relative">
+            <input
+              #destinationInput
+              type="text"
+              [formControl]="destinationText"
+              (focus)="focusField('destination')"
+              (input)="onType('destination')"
+              (keydown.enter)="chooseFirst()"
+              (keydown.escape)="closeSuggestions()"
+              placeholder="¿A dónde vas?"
+              aria-label="Destino"
+              autocomplete="off"
+              class="w-full rounded-xl bg-gray-100 py-2.5 pl-3 pr-9 text-sm text-gray-900 outline-none focus:bg-white focus:ring-2 focus:ring-[#0e2245]"
+              [class.font-semibold]="!!destination()"
+            />
+            @if (destination() || destinationText.value) {
+              <button
+                type="button"
+                class="absolute right-1 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-gray-400 hover:text-gray-700"
+                (click)="clear('destination')"
+                aria-label="Borrar destino"
+              >
+                <span class="icon-[lucide--x] text-base" aria-hidden="true"></span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-circle btn-ghost btn-sm self-center"
+          (click)="swap()"
+          [disabled]="!origin() && !destination()"
+          aria-label="Intercambiar origen y destino"
+        >
+          <span class="icon-[lucide--arrow-up-down] text-lg" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      @if (locationMessage()) {
+        <p class="mt-2 rounded-xl bg-amber-50 p-2.5 text-xs text-amber-800" role="status">
+          {{ locationMessage() }}
+        </p>
+      }
+
+      @if (tileError()) {
+        <p class="mt-2 rounded-xl bg-amber-50 p-2.5 text-xs text-amber-800" role="alert">
+          {{ tileError() }}
+        </p>
+      }
+
+      <!-- Sugerencias del campo activo -->
+      @if (activeField(); as field) {
+        <div
+          class="mt-3 max-h-[55dvh] overflow-y-auto border-t border-gray-100 pt-2 md:max-h-none"
+          role="listbox"
+          [attr.aria-label]="field === 'origin' ? 'Opciones de origen' : 'Opciones de destino'"
+        >
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-gray-50"
+            (mousedown)="$event.preventDefault()"
+            (click)="useMyLocation(field)"
+            [disabled]="locating()"
+          >
+            <span
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#0e2245]"
+            >
+              <span
+                [class]="
+                  locating()
+                    ? 'icon-[lucide--loader-circle] animate-spin text-lg'
+                    : 'icon-[lucide--locate-fixed] text-lg'
+                "
+                aria-hidden="true"
+              ></span>
+            </span>
+            <span class="min-w-0">
+              <span class="block text-sm font-semibold text-gray-900">
+                {{ locating() ? 'Buscando tu ubicación…' : 'Usar mi ubicación' }}
+              </span>
+              @if (!isAuthenticated()) {
+                <span class="block text-xs text-gray-500">Inicia sesión para usarla</span>
+              }
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-gray-50"
+            (mousedown)="$event.preventDefault()"
+            (click)="startPick(field)"
+          >
+            <span
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#0e2245]"
+            >
+              <span class="icon-[lucide--map-pin] text-lg" aria-hidden="true"></span>
+            </span>
+            <span class="block text-sm font-semibold text-gray-900">Elegir en el mapa</span>
+          </button>
+
+          <p class="mt-2 px-2 text-xs font-bold uppercase tracking-wide text-gray-500">
+            {{
+              (field === 'origin' ? originText.value : destinationText.value).trim()
+                ? 'Resultados'
+                : 'Lugares populares'
+            }}
+            @if (searching()) {
+              <span
+                class="icon-[lucide--loader-circle] ml-1 animate-spin align-middle"
+                aria-hidden="true"
+              ></span>
+            }
+          </p>
+          @for (place of suggestions(); track place.id) {
+            <button
+              type="button"
+              role="option"
+              class="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-gray-50"
+              (mousedown)="$event.preventDefault()"
+              (click)="choosePlace(place)"
+            >
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600"
+              >
+                <span
+                  [class]="
+                    place.source === 'popular'
+                      ? 'icon-[lucide--star] text-base'
+                      : 'icon-[lucide--map-pin] text-base'
+                  "
+                  aria-hidden="true"
+                ></span>
+              </span>
+              <span class="min-w-0">
+                <span class="block truncate text-sm font-semibold text-gray-900">{{
+                  place.name
+                }}</span>
+                @if (place.address) {
+                  <span class="block truncate text-xs text-gray-500">{{ place.address }}</span>
+                }
+              </span>
+            </button>
+          } @empty {
+            @if (!searching()) {
+              <p class="px-2 py-3 text-sm text-gray-500">
+                No encontramos ese lugar. Prueba con otro nombre o elígelo en el mapa.
+              </p>
+            }
+          }
+          <p class="px-2 pt-2 text-[10px] text-gray-400">Lugares: © OpenStreetMap contributors</p>
+        </div>
+      }
+    </section>
+
+    <!-- Abajo: elegir en el mapa, o los resultados -->
+    @if (pickField(); as field) {
+      <section
+        class="pointer-events-auto m-3 rounded-2xl bg-white p-4 shadow-lg md:m-0 md:rounded-none md:p-5 md:shadow-none"
+        aria-live="polite"
+      >
+        <p class="text-sm text-gray-600">
+          Mueve el mapa hasta poner el pin en
+          {{ field === 'origin' ? 'donde te recogen' : 'tu destino' }}.
+        </p>
+        <p class="mt-1 min-h-6 font-semibold text-gray-900">
+          @if (pickLoading()) {
+            <span
+              class="icon-[lucide--loader-circle] animate-spin align-middle"
+              aria-hidden="true"
+            ></span>
+          } @else {
+            {{ pickLabel() ?? 'Punto en el mapa' }}
+          }
+        </p>
+        <div class="mt-3 flex gap-2">
+          <button type="button" class="btn btn-outline flex-1" (click)="cancelPick()">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn flex-1 border-none bg-[#0e2245] text-white"
+            (click)="confirmPick()"
+          >
+            Confirmar {{ field === 'origin' ? 'origen' : 'destino' }}
+          </button>
+        </div>
+      </section>
+    } @else if (origin() && destination() && !activeField()) {
+      <section
+        data-results
+        class="pointer-events-auto max-h-[48%] overflow-y-auto rounded-t-3xl bg-white p-4 shadow-[0_-4px_12px_rgba(0,0,0,0.12)] md:max-h-none md:overflow-visible md:rounded-none md:p-5 md:shadow-none"
+        aria-live="polite"
+        aria-label="Formas de llegar"
+      >
+        @if (planning()) {
+          <div class="flex items-center justify-center gap-2 py-6 text-gray-500" role="status">
+            <span class="icon-[lucide--loader-circle] animate-spin" aria-hidden="true"></span>
+            <span>Buscando la mejor ruta…</span>
+          </div>
+        } @else if (planError()) {
+          <p class="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
+            {{ planError() }}
+          </p>
+        } @else if (options()?.length === 0) {
+          <div class="py-4 text-center">
+            <span class="icon-[lucide--route-off] text-3xl text-gray-400" aria-hidden="true"></span>
+            <p class="mt-2 font-semibold text-gray-900">No encontramos una ruta para este viaje</p>
+            <p class="mt-1 text-sm text-gray-500">
+              Ninguna ruta pasa cerca (a unos 700 m) del origen y del destino, ni con un transbordo.
+              Prueba moviendo un poco los puntos.
+            </p>
+          </div>
+        } @else if (options(); as list) {
+          <h2 class="mb-3 text-xs font-bold uppercase tracking-wide text-gray-500">
+            {{ list.length === 1 ? 'Forma de llegar' : list.length + ' formas de llegar' }}
+          </h2>
+          <ul class="flex flex-col gap-3">
+            @for (option of list; track $index) {
+              <li>
+                <div
+                  class="w-full rounded-2xl border p-3 transition-colors"
+                  [class]="
+                    selectedIndex() === $index
+                      ? 'border-[#0e2245] bg-blue-50/40 ring-1 ring-[#0e2245]'
+                      : 'border-gray-200 bg-white'
+                  "
+                >
+                  <button
+                    type="button"
+                    class="w-full text-left"
+                    (click)="selectOption($index)"
+                    [attr.aria-pressed]="selectedIndex() === $index"
+                  >
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      @if (option.type === 'walk') {
+                        <span
+                          class="rounded-full bg-gray-200 px-2.5 py-1 text-xs font-bold text-gray-800"
+                        >
+                          A pie
+                        </span>
+                      }
+                      @for (bus of busLegs(option); track $index; let last = $last) {
+                        <span
+                          class="rounded-full px-2.5 py-1 text-xs font-extrabold"
+                          [style.background-color]="bus.route.color"
+                          [style.color]="chipText(bus.route.color)"
+                        >
+                          {{ bus.route.type === 'MICROBUS' ? 'Micro' : 'Bus' }} {{ bus.route.code }}
+                        </span>
+                        @if (!last) {
+                          <span
+                            class="icon-[lucide--chevron-right] text-gray-400"
+                            aria-hidden="true"
+                          ></span>
+                        }
+                      }
+                      @if ($index === firstBusIndex() && list.length > 1) {
+                        <span
+                          class="rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-800"
+                        >
+                          Más cercana
+                        </span>
+                      }
+                      @if ($index === fastestIndex() && $index !== firstBusIndex()) {
+                        <span
+                          class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800"
+                        >
+                          Más rápida
+                        </span>
+                      }
+                      @if (option.type === 'transfer') {
+                        <span
+                          class="rounded-full bg-purple-100 px-2 py-0.5 text-[11px] font-bold text-purple-800"
+                        >
+                          1 transbordo
+                        </span>
+                      }
+                    </div>
+                    <p class="mt-2 text-sm text-gray-700">
+                      <span class="text-lg font-extrabold text-gray-900"
+                        >~{{ option.minutes }} min</span
+                      >
+                      @if (option.fare > 0) {
+                        · ${{ option.fare | number: '1.2-2' }}
+                      }
+                      · caminas {{ formatDistance(option.walkMeters) }}
+                    </p>
+                  </button>
+
+                  @if (selectedIndex() === $index) {
+                    <ol class="mt-3 flex flex-col gap-2 border-t border-gray-200 pt-3">
+                      @for (leg of option.legs; track $index; let i = $index) {
+                        <li class="flex items-start gap-2.5 text-sm text-gray-800">
+                          <span
+                            class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+                            [style.background-color]="
+                              leg.mode === 'bus' ? leg.route.color : '#e5e7eb'
+                            "
+                            [style.color]="
+                              leg.mode === 'bus' ? chipText(leg.route.color) : '#374151'
+                            "
+                          >
+                            <span [class]="legIcon(leg) + ' text-sm'" aria-hidden="true"></span>
+                          </span>
+                          <span>
+                            {{ stepText(option, i) }}
+                            <span class="text-gray-500">(~{{ leg.minutes }} min)</span>
+                          </span>
+                        </li>
+                      }
+                    </ol>
+                    @if (busLegs(option).length > 0) {
+                      <div class="mt-3 flex flex-wrap gap-2">
+                        @for (bus of busLegs(option); track $index) {
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline"
+                            (click)="viewRoute(bus.route)"
+                          >
+                            <span class="icon-[lucide--map] text-base" aria-hidden="true"></span>
+                            Ver ruta {{ bus.route.code }}
+                          </button>
+                        }
+                        <button
+                          type="button"
+                          class="btn btn-sm border-none bg-[#f5d020] text-[#0e2245]"
+                          (click)="pay(busLegs(option)[0].route)"
+                        >
+                          <span class="icon-[lucide--qr-code] text-base" aria-hidden="true"></span>
+                          Pagar pasaje
+                        </button>
+                      </div>
+                    }
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+          <p class="mt-3 text-[11px] leading-snug text-gray-500">
+            Tiempos aproximados. Los puntos para subir y bajar son los del recorrido más cercanos a
+            tu origen y destino: no hay datos oficiales de paradas para las rutas de San Miguel.
+          </p>
+        }
+      </section>
+    } @else if (!activeField()) {
+      <section
+        class="pointer-events-auto m-3 rounded-2xl bg-white p-4 text-sm text-gray-600 shadow-lg md:m-0 md:rounded-none md:p-5 md:shadow-none"
+      >
+        <p class="font-semibold text-gray-900">Elige dónde te recoge el bus y a dónde vas</p>
+        <p class="mt-1">
+          Te mostramos la ruta que pasa más cerca de ti y te lleva a tu destino, dónde subir y dónde
+          bajar.
+        </p>
+      </section>
+    }
+  </aside>
+</div>

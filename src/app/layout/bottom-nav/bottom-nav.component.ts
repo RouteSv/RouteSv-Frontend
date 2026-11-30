@@ -20,6 +20,6 @@ export class BottomNavComponent {
 
   readonly isHomeActive = computed(() => {
     const url = this.currentUrl();
-    return url === '/home' || url.startsWith('/home?') || url === '/map' || url.startsWith('/map?');
+    return ['/home', '/map', '/viaje'].some((path) => url === path || url.startsWith(`${path}?`));
   });
 }
